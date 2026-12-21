@@ -384,6 +384,12 @@
      *
      * @return {string} PNG data URL.
      */
+    TicketDesigner.thumbnailMultiplier = function() {
+        var w = (this.canvas && this.canvas.getWidth) ? this.canvas.getWidth() : 0;
+        if (!w) { return 1; }
+        return Math.max(1, Math.min(6, 1200 / w));
+    };
+
     TicketDesigner.snapshotThumbnail = function() {
         var wasOnion = this.onionView;
 
@@ -394,10 +400,13 @@
             this.resizeCanvas(); // ticket-only viewport
         }
 
+        // Render the thumbnail at a fixed size (about 1200px wide) instead of a
+        // fraction of the current zoom: at "fit to screen" half the on-screen
+        // canvas was only ~300px, which looked soft in the template cards and
+        // on high-DPI screens.
         var dataUrl = this.canvas.toDataURL({
             format: 'png',
-            quality: 0.8,
-            multiplier: 0.5
+            multiplier: this.thumbnailMultiplier()
         });
 
         if (wasOnion) {

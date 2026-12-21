@@ -74,7 +74,10 @@ if ( ! class_exists( '\Tickera\TC_Settings_General' ) ) {
                     'field_name' => 'currency_symbol',
                     'field_title' => __( 'Currency symbol', 'tickera-event-ticketing-system' ),
                     'field_type' => 'option',
-                    'default_value' => '$',
+                    // Shows what is stored. An empty field used to show "$" although prices then show the code (USD).
+                    'default_value' => '',
+                    'placeholder' => tickera_currency_symbol_for( tickera_store_currency_code() ),
+                    'field_description' => tickera_currency_symbol_help(),
                     'tooltip' => __( 'Enter desired currency symbol (eg. $) which will be shown instead of the currency ISO code (eg. USD)', 'tickera-event-ticketing-system' ),
                     'section' => 'store_settings'
                 ),

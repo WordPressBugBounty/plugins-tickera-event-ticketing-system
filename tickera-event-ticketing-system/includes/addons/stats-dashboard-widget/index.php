@@ -13,6 +13,8 @@ if ( defined( 'TC_HIDE_STATS_WIDGET' ) ) {
     return;
 }
 
+require_once __DIR__ . '/widget-2026.php';
+
 if ( ! class_exists( '\Tickera\Addons\TC_Stats_Dashboard_Widget' ) ) {
 
     class TC_Stats_Dashboard_Widget {
@@ -45,6 +47,8 @@ if ( ! class_exists( '\Tickera\Addons\TC_Stats_Dashboard_Widget' ) ) {
                 wp_enqueue_style( 'tc-dashboard-widgets-font-awesome', $tc->plugin_url . '/css/font-awesome.min.css', array(), $tc->version );
                 wp_enqueue_script( 'tc-dashboard-widgets-peity', $tc->plugin_url . '/includes/addons/' . $this->dir_name . '/js/jquery.peity.min.js', array( 'jquery' ), $tc->version, false );
                 wp_enqueue_script( 'tc-dashboard-widgets', $tc->plugin_url . '/includes/addons/' . $this->dir_name . '/js/dashboard-widgets.js', array( 'jquery' ), $tc->version, false );
+                $css_2026 = __DIR__ . '/css/dashboard-2026.css';
+                wp_enqueue_style( 'tc-dashboard-widgets-2026', $tc->plugin_url . 'includes/addons/' . $this->dir_name . '/css/dashboard-2026.css', array(), file_exists( $css_2026 ) ? (string) filemtime( $css_2026 ) : $tc->version );
             }
         }
 
@@ -53,6 +57,18 @@ if ( ! class_exists( '\Tickera\Addons\TC_Stats_Dashboard_Widget' ) ) {
             global $tc;
 
             $days_range = tickera_apply_filters( 'tickera_ticketing_glance_days', 30 );
+
+            // 2026: from the Analytics index (standalone and Bridge). The classic widget below until the index is filled.
+            if ( TC_Stats_Dashboard_Widget_2026::available() ) {
+                TC_Stats_Dashboard_Widget_2026::render( $days_range );
+                return;
+            }
+
+            // The classic widget reads standalone orders only: with WooCommerce, wait for the Analytics data.
+            if ( tickera_apply_filters( 'tickera_bridge_for_woocommerce_is_active', false ) ) {
+                echo '<p style="padding: 4px 0; color: #6B7280;">' . esc_html__( 'Preparing your sales data. Open Tickera > Analytics to finish it now.', 'tickera-event-ticketing-system' ) . '</p>';
+                return;
+            }
             $total_revenue = 0;
             $todays_revenue = 0;
             $count_of_paid_tickets = 0;

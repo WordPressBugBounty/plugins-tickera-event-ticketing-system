@@ -149,7 +149,7 @@ if ( ! class_exists( '\Tickera\Gateway\TC_Gateway_Free_Orders' ) ) {
                         'admin_name' => array(
                             'title' => __( 'Admin title', 'tickera-event-ticketing-system' ),
                             'type' => 'text',
-                            'description' => __( 'Enter the title of this pamyment method that will be used in the back end (admin) area of your website', 'tickera-event-ticketing-system' ),
+                            'description' => __( 'Enter the title of this payment method that will be used in the back end (admin) area of your website', 'tickera-event-ticketing-system' ),
                             'default' => $this->admin_name
                         ),
                         'info' => array(

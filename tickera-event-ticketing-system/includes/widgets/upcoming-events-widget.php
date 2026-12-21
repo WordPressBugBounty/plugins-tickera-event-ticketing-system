@@ -62,6 +62,15 @@ if ( ! class_exists( '\Tickera\Widget\TC_Upcoming_Events_Widget' ) ) {
 
             $tc_events = get_posts( $tc_events_args );
 
+            /**
+             * Events listed by the Upcoming Events widget (e.g. recurring events by their next date).
+             *
+             * @since 4.0.0.0
+             * @param array $tc_events    WP_Post objects, soonest first.
+             * @param int   $events_count Most events to list.
+             */
+            $tc_events = tickera_apply_filters( 'tickera_upcoming_events_widget_events', $tc_events, (int) $events_count );
+
             // Cart Contents
             if ( ! empty( $tc_events ) ) {
                 tickera_do_action( 'tickera_upcoming_events_before_ul', $tc_events ); ?>

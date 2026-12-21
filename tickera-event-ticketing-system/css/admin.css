@@ -852,7 +852,7 @@ a.tc_link:hover {
 
 .tc-title-wrap {
     color: #fff;
-    background: #0893CA;
+    background: #1c1a26;
     width: 100%;
     padding: 15px;
     -webkit-box-sizing: border-box;
@@ -2015,3 +2015,101 @@ select.tc-event-filter ~ .chosen-container .tc-loader {
         padding: 3px;
     }
 }
+
+/* Bridge for WooCommerce notice (2026). */
+.notice.tc-bridge-26 {
+	display: flex !important;
+	align-items: center;
+	gap: 16px;
+	min-height: 0;
+	margin: 12px 0 16px;
+	padding: 14px 44px 14px 16px;
+	border: 1px solid #ECEAF1 !important;
+	border-left: 1px solid #ECEAF1;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(26, 20, 40, .04);
+	color: #1A1428;
+}
+
+.notice.tc-bridge-26 .tc-bridge-26-logo {
+	flex: none;
+	width: 52px;
+	height: 52px;
+	margin: 0;
+	display: block !important;
+	border-radius: 12px;
+}
+
+.notice.tc-bridge-26 .tc-bridge-26-text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.notice.tc-bridge-26 .tc-bridge-26-text b {
+	display: block;
+	font-size: 14px;
+	font-weight: 650;
+	color: #1A1428;
+}
+
+.notice.tc-bridge-26 .tc-bridge-26-text span {
+	display: block;
+	margin-top: 3px;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: #6B7280;
+}
+
+.notice.tc-bridge-26 .tc-bridge-26-btn {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	height: 36px;
+	padding: 0 14px;
+	border-radius: 10px;
+	background: #1A1428;
+	color: #fff !important;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.notice.tc-bridge-26 .tc-bridge-26-btn:hover,
+.notice.tc-bridge-26 .tc-bridge-26-btn:focus {
+	background: #4A4262;
+	color: #fff !important;
+}
+
+.notice.tc-bridge-26 .notice-dismiss {
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.notice.tc-bridge-26 .notice-dismiss:before {
+	color: #6B7280;
+}
+
+@media (max-width: 782px) {
+	.notice.tc-bridge-26 {
+		flex-wrap: wrap;
+	}
+
+	.notice.tc-bridge-26 .tc-bridge-26-text {
+		flex-basis: calc(100% - 68px);
+	}
+
+	.notice.tc-bridge-26 .tc-bridge-26-btn {
+		margin-left: 68px;
+	}
+
+	.notice.tc-bridge-26 .notice-dismiss {
+		top: 8px;
+		transform: none;
+	}
+}
+
+/* Shortcode builder: same dark buttons as the rest of the 4.0 admin. */
+#tc-shortcode-builder .submit .button-primary { background: #1c1a26; border-color: #1c1a26; border-radius: 8px; padding: 4px 18px; min-height: 38px; }
+#tc-shortcode-builder .submit .button-primary:hover, #tc-shortcode-builder .submit .button-primary:focus { background: #000; border-color: #000; }

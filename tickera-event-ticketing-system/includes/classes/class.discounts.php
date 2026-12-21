@@ -187,7 +187,8 @@ if ( ! class_exists( '\Tickera\TC_Discounts' ) ) {
             $discount_expiration_date = $discount_details->details->expiry_date;
 
             // Validate Discount Code
-            if ( $discount_details->id && $is_published && ( $discount_expiration_date >= $current_date ) ) {
+            // An empty expiration date means the code does not expire.
+            if ( $discount_details->id && $is_published && ( '' == trim( (string) $discount_expiration_date ) || $discount_expiration_date >= $current_date ) ) {
 
                 // Check for Discount Ticket Type Filtering
                 $applicable_tickets = $discount_details->details->discount_availability;
@@ -330,7 +331,9 @@ if ( ! class_exists( '\Tickera\TC_Discounts' ) ) {
                         // Check if discount code is published
                         $discount_error_message = __( 'Discount code cannot be found', 'tickera-event-ticketing-system' );
 
-                    } elseif ( $current_date >= $discount_object->details->expiry_date ) {
+                    } elseif ( '' != trim( (string) $discount_object->details->expiry_date ) && $current_date >= $discount_object->details->expiry_date ) {
+
+                        // An empty expiration date means the code does not expire.
 
                         // Check for discount code expiration date
                         $discount_error_message = __( 'Discount code expired', 'tickera-event-ticketing-system' );
@@ -630,7 +633,8 @@ if ( ! class_exists( '\Tickera\TC_Discounts' ) ) {
                     'field_name' => 'expiry_date',
                     'field_title' => __( 'Expiration Date', 'tickera-event-ticketing-system' ),
                     'field_type' => 'text',
-                    'field_description' => __( 'The date this discount will expire (24 hour format)', 'tickera-event-ticketing-system' ),
+                    'field_description' => __( 'The date this discount will expire (24 hour format). Leave empty for a code that does not expire.', 'tickera-event-ticketing-system' ),
+                    'placeholder' => __( 'No expiry', 'tickera-event-ticketing-system' ),
                     'form_visibility' => true,
                     'table_visibility' => true,
                     'post_field_type' => 'post_meta'

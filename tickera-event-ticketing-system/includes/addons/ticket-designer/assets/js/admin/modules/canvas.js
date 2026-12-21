@@ -533,6 +533,25 @@
         var cw = container.width() - 60;
         var ch = container.height() - 60;
 
+        // The floating toolbar sits over the canvas area. Keep the ticket clear
+        // of it on both sides, so the centred ticket never slides under it.
+        var $tb = $('#venuera-floating-toolbar');
+        if ($tb.length && $tb.is(':visible') && container.length) {
+            var cRect = container[0].getBoundingClientRect();
+            var tRect = $tb[0].getBoundingClientRect();
+            var overlapLeft = tRect.right - cRect.left;
+            var overlapRight = cRect.right - tRect.left;
+            var overlap = 0;
+            if (tRect.left < cRect.left + cRect.width / 2 && overlapLeft > 0) {
+                overlap = overlapLeft;
+            } else if (overlapRight > 0 && tRect.left < cRect.right) {
+                overlap = overlapRight;
+            }
+            if (overlap > 0 && overlap < cRect.width / 2) {
+                cw -= 2 * (overlap + 12);
+            }
+        }
+
         // Scale the WHOLE ticket to fill the visible area — enlarge small tickets
         // and shrink large ones (true "fit to screen", no 100% cap).
         var fit = Math.min(cw / this.templateWidth, ch / this.templateHeight);

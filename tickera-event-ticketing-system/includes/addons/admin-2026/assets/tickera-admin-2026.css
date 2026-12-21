@@ -29,10 +29,33 @@
  * 1. FONTS + TOKENS
  * ================================================================== */
 @font-face {
-	font-family: "Hanken Grotesk";
-	src: url("fonts/HankenGrotesk-Variable.woff2") format("woff2");
+	font-family: "Geist";
+	src: url("fonts/Geist-Variable-Latin.woff2") format("woff2");
 	font-weight: 100 900;
 	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: "Geist";
+	src: url("fonts/Geist-Variable-LatinExt.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: "Geist Mono";
+	src: url("fonts/GeistMono-Variable-Latin.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: "Instrument Serif";
+	src: url("fonts/InstrumentSerif-Italic-Latin.woff2") format("woff2");
+	font-weight: 400;
+	font-style: italic;
 	font-display: swap;
 }
 
@@ -63,7 +86,9 @@ body.tc-admin-2026 {
 	--tc-shadow-lift: 0 6px 16px rgba(26, 20, 40, 0.08), 0 16px 32px rgba(26, 20, 40, 0.06);
 	--tc-shadow-brand: 0 1px 2px rgba(107, 95, 137, 0.35);
 	--tc-ease: cubic-bezier(0.16, 1, 0.3, 1);
-	--tc-font: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--tc-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--tc-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	--tc-serif: "Instrument Serif", ui-serif, Georgia, serif;
 }
 
 /* ================================================================== *
@@ -148,12 +173,12 @@ body.tc-admin-2026 .wrap .button-primary,
 body.tc-admin-2026 .postbox .button-primary,
 body.tc-admin-2026 .wrap .page-title-action,
 body.tc-admin-2026 .wrap .add-new-h2 {
-	background: linear-gradient(135deg, var(--tc-brand) 0%, var(--tc-brand-glow) 100%);
+	background: #1A1428;
 	border: 1px solid transparent;
 	border-radius: var(--tc-r);
 	color: #fff;
 	text-shadow: none;
-	box-shadow: var(--tc-shadow-brand);
+	box-shadow: 0 6px 16px -8px rgba(26, 20, 40, .5);
 	padding: 0 1.2rem;
 	overflow: visible;
 }
@@ -165,8 +190,8 @@ body.tc-admin-2026 .wrap .button-primary:focus,
 body.tc-admin-2026 .wrap .page-title-action:focus {
 	color: #fff;
 	transform: translateY(-1px);
-	box-shadow: 0 3px 8px rgba(107, 95, 137, 0.38);
-	background: linear-gradient(135deg, var(--tc-brand) 0%, var(--tc-brand-glow) 100%);
+	box-shadow: 0 8px 18px -8px rgba(26, 20, 40, .55);
+	background: #000;
 }
 
 /* Secondary buttons → clean white with hairline. */
@@ -953,3 +978,972 @@ body.tc-admin-2026 .tc-eyebrow {
 	text-transform: uppercase;
 	color: var(--tc-brand);
 }
+
+/* ================================================================== *
+ * 14. LIST TABLES, polish  (rows, hover, selection, checkboxes,
+ *     row actions, toggles, toolbar, pagination, views)
+ * ================================================================== */
+/* Rows: no zebra, one calm hover, a clear selected state. */
+body.tc-admin-2026 .wp-list-table.striped > tbody > :nth-child(odd),
+body.tc-admin-2026 .wp-list-table > tbody > tr,
+body.tc-admin-2026 .wp-list-table > tbody > tr > td,
+body.tc-admin-2026 .wp-list-table > tbody > tr > th {
+	background: transparent;
+}
+body.tc-admin-2026 .wp-list-table > tbody > tr > * {
+	transition: background-color .12s ease, box-shadow .12s ease;
+}
+body.tc-admin-2026 .wp-list-table > tbody > tr:hover > td,
+body.tc-admin-2026 .wp-list-table > tbody > tr:hover > th,
+body.tc-admin-2026 .wp-list-table > tbody > tr:focus-within > td,
+body.tc-admin-2026 .wp-list-table > tbody > tr:focus-within > th {
+	background: #FAF9FC;
+}
+body.tc-admin-2026 .wp-list-table > tbody > tr:has(> .check-column input:checked) > td,
+body.tc-admin-2026 .wp-list-table > tbody > tr:has(> .check-column input:checked) > th {
+	background: var(--tc-brand-tint);
+}
+body.tc-admin-2026 .wp-list-table > tbody > tr:has(> .check-column input:checked) > .check-column {
+	box-shadow: inset 3px 0 0 var(--tc-brand);
+}
+body.tc-admin-2026 .wp-list-table > tbody > tr:last-child > * { border-bottom: 0; }
+
+/* Header: quiet, small caps-ish labels; sortable ones react. */
+body.tc-admin-2026 .wp-list-table thead th,
+body.tc-admin-2026 .wp-list-table tfoot th,
+body.tc-admin-2026 .wp-list-table thead td,
+body.tc-admin-2026 .wp-list-table tfoot td {
+	background: #FBFAFC;
+	color: var(--tc-muted);
+	font-size: 11.5px;
+	font-weight: 650;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	padding-top: 12px;
+	padding-bottom: 12px;
+	vertical-align: middle;
+}
+body.tc-admin-2026 .wp-list-table tfoot th,
+body.tc-admin-2026 .wp-list-table tfoot td { border-top: 1px solid var(--tc-hairline); border-bottom: 0; }
+body.tc-admin-2026 .wp-list-table thead th a,
+body.tc-admin-2026 .wp-list-table tfoot th a,
+body.tc-admin-2026 .wp-list-table thead th a span,
+body.tc-admin-2026 .wp-list-table tfoot th a span { color: var(--tc-muted); padding: 0; }
+body.tc-admin-2026 .wp-list-table th.sortable a,
+body.tc-admin-2026 .wp-list-table th.sorted a { display: inline-flex; align-items: center; gap: 4px; padding: 0; overflow: visible; }
+body.tc-admin-2026 .wp-list-table th.sortable a:hover,
+body.tc-admin-2026 .wp-list-table th.sortable a:hover span,
+body.tc-admin-2026 .wp-list-table th.sorted a,
+body.tc-admin-2026 .wp-list-table th.sorted a span { color: var(--tc-ink); }
+body.tc-admin-2026 .wp-list-table .sorting-indicators { opacity: .35; transition: opacity .12s; }
+body.tc-admin-2026 .wp-list-table th.sortable a:hover .sorting-indicators,
+body.tc-admin-2026 .wp-list-table th.sorted .sorting-indicators { opacity: 1; }
+body.tc-admin-2026 .wp-list-table .sorting-indicator:before { color: currentColor; }
+
+/* Checkboxes: rounded, brand fill, crisp tick. Whole Tickera admin. */
+body.tc-admin-2026 #wpbody-content input[type="checkbox"] {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	min-width: 18px;
+	margin: 0;
+	border: 1.5px solid #C9C6D3;
+	border-radius: 5px;
+	background: #fff;
+	box-shadow: none;
+	cursor: pointer;
+	vertical-align: middle;
+	position: relative;
+	transition: background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:hover { border-color: var(--tc-brand); }
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:focus-visible {
+	outline: none;
+	border-color: var(--tc-brand);
+	box-shadow: 0 0 0 3px rgba(157, 143, 190, .35);
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:checked {
+	background: var(--tc-brand);
+	border-color: var(--tc-brand);
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	width: auto;
+	height: auto;
+	float: none;
+	background: center / 12px 12px no-repeat;
+	opacity: 0;
+	transform: scale(.6);
+	transition: opacity .12s ease, transform .12s ease;
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:checked::before {
+	content: "";
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 12.5 10 17 19 7.5'/%3E%3C/svg%3E");
+	opacity: 1;
+	transform: none;
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:indeterminate {
+	background: var(--tc-brand);
+	border-color: var(--tc-brand);
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:indeterminate::before {
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'%3E%3Cline x1='6' y1='12' x2='18' y2='12'/%3E%3C/svg%3E");
+	opacity: 1;
+	transform: none;
+}
+body.tc-admin-2026 #wpbody-content input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Check column: centred, roomy click target. */
+body.tc-admin-2026 .wp-list-table .check-column {
+	width: 52px;
+	padding: 0 0 0 20px;
+	vertical-align: middle;
+}
+body.tc-admin-2026 .wp-list-table thead .check-column,
+body.tc-admin-2026 .wp-list-table tfoot .check-column { padding-top: 0; padding-bottom: 0; }
+body.tc-admin-2026 .wp-list-table .check-column input[type="checkbox"] { margin: 0; }
+body.tc-admin-2026 .wp-list-table .check-column label { display: inline-flex; padding: 8px 8px 8px 0; margin: 0; }
+
+/* Titles. */
+body.tc-admin-2026 .wp-list-table .row-title { font-size: 14px; transition: color .12s; }
+body.tc-admin-2026 .wp-list-table .row-title:hover,
+body.tc-admin-2026 .wp-list-table .row-title:focus { color: var(--tc-brand); }
+body.tc-admin-2026 .wp-list-table .column-primary strong { display: block; margin-bottom: 2px; }
+body.tc-admin-2026 .wp-list-table .post-state { color: var(--tc-muted); font-weight: 500; }
+
+/* Row actions: small chips that fade in on hover / focus, no pipes. */
+body.tc-admin-2026 .wp-list-table .row-actions {
+	position: static;
+	left: auto;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	margin: 6px 0 0 -7px;
+	padding: 0;
+	font-size: 0;
+	color: transparent;
+	opacity: 0;
+	transition: opacity .12s ease;
+}
+body.tc-admin-2026 .wp-list-table tr:hover .row-actions,
+body.tc-admin-2026 .wp-list-table tr:focus-within .row-actions,
+body.tc-admin-2026 .wp-list-table .row-actions.visible { opacity: 1; }
+body.tc-admin-2026 .wp-list-table .row-actions > span { font-size: 0; color: transparent; }
+body.tc-admin-2026 .wp-list-table .row-actions a,
+body.tc-admin-2026 .wp-list-table .row-actions button.button-link {
+	display: inline-block;
+	font-size: 12.5px;
+	font-weight: 550;
+	line-height: 1.4;
+	padding: 3px 7px;
+	border-radius: 6px;
+	color: var(--tc-muted);
+	text-decoration: none;
+	transition: background-color .12s, color .12s;
+}
+body.tc-admin-2026 #wpbody-content .wrap .wp-list-table .row-actions a:hover,
+body.tc-admin-2026 .wp-list-table .row-actions a:focus,
+body.tc-admin-2026 .wp-list-table .row-actions button.button-link:hover {
+	background: var(--tc-line-soft);
+	color: var(--tc-ink);
+	box-shadow: none;
+	text-decoration: none;
+}
+body.tc-admin-2026 #wpbody-content .wrap .wp-list-table .row-actions .trash a:hover,
+body.tc-admin-2026 #wpbody-content .wrap .wp-list-table .row-actions .delete a:hover,
+body.tc-admin-2026 #wpbody-content .wrap .wp-list-table .row-actions a.submitdelete:hover {
+	background: rgba(239, 68, 68, .08);
+	color: #B91C1C;
+}
+@media (hover: none), (max-width: 782px) {
+	body.tc-admin-2026 .wp-list-table .row-actions { opacity: 1; }
+}
+
+/* Toggle switches (.tc-control): brand on, soft grey off, focus ring. */
+body.tc-admin-2026 .tc-control {
+	width: 38px;
+	height: 22px;
+	border-radius: 22px;
+	background: #DAD8E1;
+	opacity: 1;
+	transition: background-color .18s ease, box-shadow .12s ease;
+	box-shadow: inset 0 0 0 1px rgba(26, 20, 40, .04);
+}
+body.tc-admin-2026 .tc-control:hover { background: #CBC8D4; }
+body.tc-admin-2026 .tc-control.tc-on { background: var(--tc-brand) !important; }
+body.tc-admin-2026 .tc-control.tc-on:hover { background: var(--tc-brand-deep) !important; }
+body.tc-admin-2026 .tc-control:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .35); }
+body.tc-admin-2026 .tc-control .tc-toggle {
+	width: 18px;
+	height: 18px;
+	margin: 2px;
+	left: 0;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(26, 20, 40, .25);
+	transition: left .18s cubic-bezier(.3, .7, .4, 1);
+}
+body.tc-admin-2026 .tc-control .tc-toggle:hover { transform: none; }
+body.tc-admin-2026 .tc-control.tc-on .tc-toggle { left: 16px; }
+
+/* Views (All | Mine | Published) as a segmented pill row. */
+body.tc-admin-2026 .wrap .subsubsub {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 10px 0 12px;
+	font-size: 0;
+	color: transparent;
+	float: left;
+}
+body.tc-admin-2026 .wrap .subsubsub li { font-size: 0; color: transparent; margin: 0; }
+body.tc-admin-2026 #wpbody-content .wrap .subsubsub a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 550;
+	color: var(--tc-muted);
+	padding: 6px 12px;
+	border-radius: 999px;
+	text-decoration: none;
+	transition: background-color .12s, color .12s;
+}
+body.tc-admin-2026 #wpbody-content .wrap .subsubsub a:hover { background: var(--tc-line-soft); color: var(--tc-ink); font-weight: 550; }
+body.tc-admin-2026 #wpbody-content .wrap .subsubsub a.current { background: var(--tc-ink); color: #fff; font-weight: 600; }
+body.tc-admin-2026 .wrap .subsubsub .count { font-size: 12px; opacity: .7; font-weight: 500; }
+
+/* Search box with an icon. */
+body.tc-admin-2026 .wrap p.search-box { display: flex; gap: 6px; margin: 10px 0 12px; }
+body.tc-admin-2026 .wrap p.search-box input[type="search"] {
+	min-width: 240px;
+	padding-left: 34px;
+	background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E") no-repeat 12px center;
+}
+
+/* Toolbar above/below the table. */
+body.tc-admin-2026 .wrap .tablenav { height: auto; min-height: 38px; margin: 0 0 12px; padding: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+body.tc-admin-2026 .wrap .tablenav.bottom { margin: 12px 0 0; }
+body.tc-admin-2026 .wrap .tablenav .actions { float: none; overflow: visible; }
+body.tc-admin-2026 .wrap .tablenav .tablenav-pages { float: none; margin: 0 0 0 auto; display: flex; align-items: center; gap: 10px; }
+body.tc-admin-2026 .wrap .tablenav br.clear { display: none; }
+body.tc-admin-2026 .wrap .tablenav .displaying-num { color: var(--tc-muted); font-size: 13px; margin: 0; }
+body.tc-admin-2026 .wrap .tablenav .pagination-links { display: inline-flex; align-items: center; gap: 4px; }
+body.tc-admin-2026 .wrap .tablenav .tablenav-pages .button,
+body.tc-admin-2026 .wrap .tablenav .tablenav-pages-navspan {
+	min-width: 32px;
+	height: 32px;
+	min-height: 32px;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--tc-r);
+	font-size: 15px;
+	line-height: 1;
+}
+body.tc-admin-2026 .wrap .tablenav .tablenav-pages-navspan.disabled { opacity: .4; background: transparent; border-color: var(--tc-hairline); }
+body.tc-admin-2026 .wrap .tablenav .paging-input { margin: 0 4px; color: var(--tc-muted); font-size: 13px; }
+body.tc-admin-2026 .wrap .tablenav .current-page { width: 44px; height: 32px; min-height: 32px; text-align: center; padding: 0 4px; }
+body.tc-admin-2026 .wrap .tablenav .tablenav-pages.one-page .pagination-links { display: none; }
+
+/* ---- 14b. Views as a segmented switch (All / Mine / Published / Drafts...) ----
+   The generic link rule above is very specific (a:not(...) x6), so colours here are !important. */
+body.tc-admin-2026 .wrap ul.subsubsub {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 3px;
+	margin: 10px 0 12px;
+	border-radius: 10px;
+	background: rgba(26, 20, 40, .06);
+	font-size: 0;
+	color: transparent;
+	float: left;
+}
+body.tc-admin-2026 .wrap ul.subsubsub li { font-size: 0; color: transparent; margin: 0; }
+body.tc-admin-2026 #wpbody-content .wrap ul.subsubsub li a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 18px;
+	color: var(--tc-muted) !important;
+	text-decoration: none;
+	background: transparent;
+	box-shadow: none;
+	transition: background-color .12s, color .12s, box-shadow .12s;
+}
+body.tc-admin-2026 #wpbody-content .wrap ul.subsubsub li a:hover { color: var(--tc-ink) !important; background: rgba(255, 255, 255, .55); }
+body.tc-admin-2026 #wpbody-content .wrap ul.subsubsub li a:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .35); }
+body.tc-admin-2026 #wpbody-content .wrap ul.subsubsub li a.current {
+	color: var(--tc-ink) !important;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba(26, 20, 40, .1), 0 0 0 1px rgba(26, 20, 40, .04);
+}
+body.tc-admin-2026 #wpbody-content .wrap ul.subsubsub li a .count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: 9px;
+	background: rgba(26, 20, 40, .07);
+	color: var(--tc-muted) !important;
+	font-size: 11px;
+	font-weight: 650;
+	opacity: 1;
+	letter-spacing: 0;
+}
+body.tc-admin-2026 #wpbody-content .wrap ul.subsubsub li a.current .count { background: var(--tc-brand-tint); color: var(--tc-brand-deep) !important; }
+
+/* ---- 14c. Header cells: one colour (the widefat rule above otherwise paints th white). ---- */
+body.tc-admin-2026 table.wp-list-table.widefat:not(.form-table) thead th,
+body.tc-admin-2026 table.wp-list-table.widefat:not(.form-table) thead td,
+body.tc-admin-2026 table.wp-list-table.widefat:not(.form-table) tfoot th,
+body.tc-admin-2026 table.wp-list-table.widefat:not(.form-table) tfoot td { background: #FBFAFC; }
+
+/* ---- 14d. Events list: title centred like the other cells; row actions sit just under it. ---- */
+@media (min-width: 783px) {
+	body.tc-admin-2026.post-type-tc_tickets_instances.edit-php .wp-list-table > tbody > tr > .column-primary { position: relative; }
+	body.tc-admin-2026.post-type-tc_tickets_instances.edit-php .wp-list-table > tbody > tr > .column-primary .row-actions {
+		position: absolute;
+		left: 62px;
+		right: 8px;
+		top: calc(50% + 10px);
+		margin: 0 0 0 -7px;
+	}
+	body.tc-admin-2026.post-type-tc_tickets_instances.edit-php .wp-list-table > tbody > tr > .column-primary .tc26-who { padding-bottom: 0; }
+	body.tc-admin-2026.post-type-tc_events.edit-php .wp-list-table > tbody > tr > .column-primary { position: relative; }
+	body.tc-admin-2026.post-type-tc_events.edit-php .wp-list-table > tbody > tr > .column-primary > strong { display: block; margin: 0; }
+	body.tc-admin-2026.post-type-tc_events.edit-php .wp-list-table > tbody > tr > .column-primary .row-actions {
+		position: absolute;
+		left: 14px;
+		right: 8px;
+		top: calc(50% + 12px);
+		margin: 0 0 0 -7px;
+	}
+}
+
+/* ---- 14e. Radio buttons, matching the checkboxes. ---- */
+body.tc-admin-2026 #wpbody-content input[type="radio"] {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	min-width: 18px;
+	margin: 0;
+	border: 1.5px solid #C9C6D3;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: none;
+	cursor: pointer;
+	vertical-align: middle;
+	transition: border-color .12s ease, box-shadow .12s ease, background-color .12s ease;
+}
+body.tc-admin-2026 #wpbody-content input[type="radio"]::before { content: none !important; display: none !important; }
+body.tc-admin-2026 #wpbody-content input[type="radio"]:hover { border-color: var(--tc-brand); }
+body.tc-admin-2026 #wpbody-content input[type="radio"]:checked {
+	border-color: var(--tc-brand);
+	background: var(--tc-brand);
+	box-shadow: inset 0 0 0 3.5px #fff;
+}
+body.tc-admin-2026 #wpbody-content input[type="radio"]:focus-visible {
+	outline: none;
+	box-shadow: inset 0 0 0 3.5px #fff, 0 0 0 3px rgba(157, 143, 190, .35);
+}
+body.tc-admin-2026 #wpbody-content input[type="radio"]:not(:checked):focus-visible { box-shadow: 0 0 0 3px rgba(157, 143, 190, .35); }
+body.tc-admin-2026 #wpbody-content input[type="radio"]:disabled { opacity: .45; cursor: not-allowed; }
+body.tc-admin-2026 .wrap ul.subsubsub:not(:has(li)) { display: none; }
+
+/* ================================================================== *
+ * 15. SETTINGS 2026: grid layout, page title, section titles, switches
+ * ================================================================== */
+body.tc-admin-2026 .wrap.tc_outside_wrap {
+	display: grid;
+	grid-template-columns: 220px minmax(0, 1fr);
+	column-gap: 24px;
+	align-items: start;
+}
+body.tc-admin-2026 .wrap.tc_outside_wrap > * { grid-column: 1 / -1; min-width: 0; }
+body.tc-admin-2026 .wrap.tc_outside_wrap > .sticky-wrapper {
+	grid-column: 1;
+	float: none !important;
+	width: auto !important;
+	margin: 0 !important;
+	position: sticky;
+	top: 46px;
+}
+body.tc-admin-2026 .wrap.tc_outside_wrap > .tc_wrap {
+	grid-column: 2;
+	margin: 0 !important;
+	width: auto !important;
+	float: none !important;
+	min-width: 0;
+}
+body.tc-admin-2026 .wrap.tc_outside_wrap #poststuff { min-width: 0; padding-top: 0; }
+body.tc-admin-2026 .wrap.tc_outside_wrap > h2 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 8px 0 18px;
+	padding: 0;
+	font-size: 26px;
+	font-weight: 700;
+	letter-spacing: -.02em;
+	color: var(--tc-ink);
+}
+body.tc-admin-2026 .wrap.tc_outside_wrap > h2 .tc_options_search { margin: 0; }
+body.tc-admin-2026 .wrap.tc_outside_wrap > h2 .tc_options_search input {
+	min-width: 240px;
+	padding-left: 34px;
+	font-size: 14px;
+	font-weight: 400;
+	letter-spacing: 0;
+	background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E") no-repeat 12px center;
+}
+body.tc-admin-2026 .tc_outside_wrap .postbox > h3,
+body.tc-admin-2026 .tc_outside_wrap .postbox > h3 span,
+body.tc-admin-2026 .tc_outside_wrap .postbox > .hndle,
+body.tc-admin-2026 .tc_outside_wrap .postbox > .hndle span {
+	font-family: inherit !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+	letter-spacing: -.01em !important;
+	color: var(--tc-ink);
+}
+@media (max-width: 960px) {
+	body.tc-admin-2026 .wrap.tc_outside_wrap { grid-template-columns: minmax(0, 1fr); }
+	body.tc-admin-2026 .wrap.tc_outside_wrap > .sticky-wrapper { position: static; grid-column: 1; margin-bottom: 16px !important; }
+	body.tc-admin-2026 .wrap.tc_outside_wrap > .tc_wrap { grid-column: 1; }
+	body.tc-admin-2026 .wrap.tc_outside_wrap > .sticky-wrapper ul { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 4px; }
+	body.tc-admin-2026 .wrap.tc_outside_wrap > .sticky-wrapper li { flex: none; }
+	body.tc-admin-2026 .wrap.tc_outside_wrap > h2 { flex-wrap: wrap; }
+}
+
+/* Switches for Yes/No settings */
+body.tc-admin-2026 .form-table .tc26-switch-src { display: none !important; }
+body.tc-admin-2026 .tc26-switch {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	width: 40px;
+	height: 24px;
+	margin: 0 10px 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 24px;
+	background: #DAD8E1;
+	cursor: pointer;
+	vertical-align: middle;
+	transition: background-color .18s ease, box-shadow .12s ease;
+}
+body.tc-admin-2026 .tc26-switch:hover { background: #CBC8D4; }
+body.tc-admin-2026 .tc26-switch[aria-checked="true"] { background: var(--tc-brand); }
+body.tc-admin-2026 .tc26-switch[aria-checked="true"]:hover { background: var(--tc-brand-deep); }
+body.tc-admin-2026 .tc26-switch:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .35); }
+body.tc-admin-2026 .tc26-switch:disabled { opacity: .45; cursor: not-allowed; }
+body.tc-admin-2026 .tc26-switch span {
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(26, 20, 40, .25);
+	transition: left .18s cubic-bezier(.3, .7, .4, 1);
+}
+body.tc-admin-2026 .tc26-switch[aria-checked="true"] span { left: 19px; }
+
+/* Radio/checkbox lists in settings: breathing room between control and text. */
+body.tc-admin-2026 .tc_outside_wrap .form-table td label:has(> input[type="radio"]),
+body.tc-admin-2026 .tc_outside_wrap .form-table td label:has(> input[type="checkbox"]) {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 2px 16px 2px 0;
+}
+/* Save button stays in reach on long settings pages. */
+body.tc-admin-2026 .wrap.tc_outside_wrap .tc_wrap p.submit {
+	position: sticky;
+	bottom: 0;
+	z-index: 20;
+	margin: 0;
+	padding: 18px 0 16px;
+	background: linear-gradient(to bottom, rgba(240, 240, 241, 0), #f0f0f1 40%);
+}
+
+/* Foldable cards (E-mail settings) */
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold { margin-bottom: 10px; }
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > h3,
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > .hndle {
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	text-align: left !important;
+	gap: 10px;
+	cursor: pointer;
+	user-select: none;
+	border-bottom: 0 !important;
+	padding-right: 18px !important;
+}
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > h3::after,
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > .hndle::after {
+	content: "";
+	width: 16px;
+	height: 16px;
+	margin-left: 4px;
+	background: no-repeat center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	transition: transform .15s;
+}
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold.is-open > h3::after,
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold.is-open > .hndle::after { transform: rotate(180deg); }
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > h3:focus-visible,
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > .hndle:focus-visible { outline: none; box-shadow: inset 0 0 0 2px rgba(157, 143, 190, .5); border-radius: 16px; }
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold:not(.is-open) > .inside { display: none !important; }
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold.is-open > h3,
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold.is-open > .hndle { border-bottom: 1px solid var(--tc-line-soft) !important; }
+body.tc-admin-2026 .tc_outside_wrap .postbox.tc26-fold > h3 > span:first-child { flex: 1 1 auto; min-width: 0; }
+body.tc-admin-2026 .tc26-fold-state {
+	flex: none;
+	margin-left: auto;
+	padding: 2px 9px;
+	border-radius: 20px;
+	background: var(--tc-line-soft);
+	color: var(--tc-muted);
+	font-size: 11.5px;
+	font-weight: 650;
+	letter-spacing: 0;
+}
+body.tc-admin-2026 .tc26-fold-state.on { background: rgba(16, 185, 129, .12); color: #047857; }
+body.tc-admin-2026 .tc26-fold-state:empty { display: none; }
+
+/* Text inputs in settings: a sensible width. */
+body.tc-admin-2026 .tc_outside_wrap .form-table td input[type="text"],
+body.tc-admin-2026 .tc_outside_wrap .form-table td input[type="email"],
+body.tc-admin-2026 .tc_outside_wrap .form-table td input[type="url"],
+body.tc-admin-2026 .tc_outside_wrap .form-table td input[type="password"],
+body.tc-admin-2026 .tc_outside_wrap .form-table td select:not([multiple]) { width: 100%; max-width: 440px; box-sizing: border-box; }
+body.tc-admin-2026 .tc_outside_wrap .form-table td input[type="number"] { max-width: 140px; }
+
+/* Merged actions column + copyable codes in Tickera tables */
+body.tc-admin-2026 .tc_wrap table[data-tc26-merged] { width: 100%; table-layout: auto; }
+body.tc-admin-2026 .tc_wrap table[data-tc26-merged] .tc26-col-actions { width: 1%; white-space: nowrap; text-align: right; }
+body.tc-admin-2026 #wpbody-content .tc_wrap table a.tc26-act {
+	display: inline-block;
+	margin-left: 2px;
+	padding: 5px 10px;
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 550;
+	color: var(--tc-muted) !important;
+	text-decoration: none;
+	transition: background-color .12s, color .12s;
+}
+body.tc-admin-2026 #wpbody-content .tc_wrap table a.tc26-act:hover { background: var(--tc-line-soft); color: var(--tc-ink) !important; }
+body.tc-admin-2026 #wpbody-content .tc_wrap table a.tc26-act.tc26-del:hover { background: rgba(239, 68, 68, .08); color: #B91C1C !important; }
+body.tc-admin-2026 .tc26-copy {
+	display: inline-flex;
+	align-items: stretch;
+	padding: 0;
+	border: 1px solid var(--tc-hairline);
+	border-radius: 8px;
+	background: #fff;
+	cursor: pointer;
+	overflow: hidden;
+	font: inherit;
+	transition: border-color .12s;
+}
+body.tc-admin-2026 .tc26-copy:hover { border-color: var(--tc-brand); }
+body.tc-admin-2026 .tc26-copy:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .35); }
+body.tc-admin-2026 .tc26-copy code { background: none; padding: 4px 8px; font-size: 12px; color: var(--tc-ink); }
+body.tc-admin-2026 .tc26-copy span {
+	width: 26px;
+	border-left: 1px solid var(--tc-hairline);
+	background: var(--tc-line-soft) no-repeat center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Cpath d='M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1'/%3E%3C/svg%3E");
+}
+body.tc-admin-2026 .tc26-copy.ok { border-color: #10b981; }
+body.tc-admin-2026 .tc26-copy.ok span { background-color: rgba(16, 185, 129, .12); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='5 12.5 10 17 19 7.5'/%3E%3C/svg%3E"); }
+body.tc-admin-2026 .tc_outside_wrap .tc_wrap .postbox:has(> table.widefat),
+body.tc-admin-2026 .tc_outside_wrap .tc_wrap .postbox:has(> .inside > table.widefat) { overflow-x: auto; }
+@media (max-width: 1280px) {
+	body.tc-admin-2026 .tc-api-keys table.widefat thead th#ID,
+	body.tc-admin-2026 .tc-api-keys table.widefat tbody td:nth-child(2) { display: none; }
+}
+body.tc-admin-2026 .tc_wrap table .tc26-under { display: block; margin-top: 2px; font-size: 12px; color: var(--tc-muted); }
+body.tc-admin-2026 .tc_outside_wrap .tc-api-keys .tablenav h3 {
+	flex: 1 0 100%;
+	order: -1;
+	margin: 0 0 4px;
+	padding: 0;
+	font-family: inherit;
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: -.01em;
+	text-align: left;
+	color: var(--tc-ink);
+}
+body.tc-admin-2026 .tc_outside_wrap #poststuff .tc-api-keys .tablenav h3,
+body.tc-admin-2026 .tc_outside_wrap .tc-api-keys .tablenav h3 {
+	flex: 1 0 100% !important;
+	margin: 0 0 4px !important;
+	font-size: 16px !important;
+	text-align: left !important;
+	color: var(--tc-ink) !important;
+	justify-content: flex-start !important;
+}
+body.tc-admin-2026 .tc_outside_wrap .tc-api-keys .postbox > .tablenav:first-child { align-items: stretch !important; }
+body.tc-admin-2026 .tc_outside_wrap .tc-api-keys .postbox > .tablenav:first-child h3 { align-self: stretch; }
+/* Sticky save only when the button sits outside a card. */
+body.tc-admin-2026 .wrap.tc_outside_wrap .tc_wrap .postbox p.submit {
+	position: static;
+	background: none;
+	padding: 16px 0 0;
+}
+/* Destructive submit buttons are red. */
+body.tc-admin-2026 .tc_outside_wrap input[type="submit"][name*="delete"],
+body.tc-admin-2026 .tc_outside_wrap input[type="submit"][id*="delete"] {
+	background: #DC2626 !important;
+	border-color: #DC2626 !important;
+	color: #fff !important;
+	box-shadow: none !important;
+	background-image: none !important;
+}
+body.tc-admin-2026 .tc_outside_wrap input[type="submit"][name*="delete"]:hover,
+body.tc-admin-2026 .tc_outside_wrap input[type="submit"][id*="delete"]:hover { background: #B91C1C !important; border-color: #B91C1C !important; }
+/* System info: label column as wide as elsewhere, values wrap cleanly. */
+body.tc-admin-2026 .tc_outside_wrap .form-table td:first-child:not(:only-child) { width: 200px; font-weight: 600; color: var(--tc-ink); }
+body.tc-admin-2026 .tc_outside_wrap .form-table td { word-break: break-word; }
+
+/* ================================================================== *
+ * 16. NATIVE SELECTS, TAXONOMY SCREENS, EMPTY STATES
+ * ================================================================== */
+/* Native selects keep a chevron (section 4 strips background-image). */
+body.tc-admin-2026 :is(.wrap, .tc_outside_wrap, .postbox, #poststuff, .edit-post-meta-boxes-area) select:not([multiple]) {
+	-webkit-appearance: none;
+	appearance: none;
+	padding-right: 34px !important;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") !important;
+	background-repeat: no-repeat !important;
+	background-position: right 12px center !important;
+	background-size: 12px 12px !important;
+	cursor: pointer;
+}
+
+/* Taxonomy screens (Event / Speaker categories): add form as a card. */
+body.tc-admin-2026.edit-tags-php #col-left .form-wrap,
+body.tc-admin-2026.term-php #edittag {
+	background: #fff;
+	border: 1px solid var(--tc-hairline);
+	border-radius: 14px;
+	padding: 20px 22px 22px;
+	margin-right: 20px;
+	box-shadow: 0 1px 2px rgba(16, 12, 30, .04);
+}
+body.tc-admin-2026.edit-tags-php #col-left .form-wrap h2 {
+	margin: 0 0 14px;
+	padding: 0;
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--tc-ink);
+	letter-spacing: -0.01em;
+}
+body.tc-admin-2026.edit-tags-php #col-left .form-field { margin: 0 0 16px; padding: 0; }
+body.tc-admin-2026.edit-tags-php #col-left .form-field label { font-weight: 600; color: var(--tc-ink); font-size: 13px; display: block; margin-bottom: 6px; }
+body.tc-admin-2026.edit-tags-php #col-left .form-field :is(input[type="text"], select, textarea) { width: 100%; max-width: none; }
+body.tc-admin-2026.edit-tags-php #col-left .form-field p { color: var(--tc-muted); font-size: 12.5px; line-height: 1.5; margin: 6px 0 0; }
+body.tc-admin-2026.edit-tags-php #col-left p.submit { margin: 4px 0 0; padding: 0; }
+body.tc-admin-2026.term-php #edittag .form-table :is(input[type="text"], select, textarea) { width: 100%; max-width: 440px; }
+
+/* Empty list tables: centred, calm message instead of a cramped row. */
+body.tc-admin-2026 .wp-list-table tr.no-items td {
+	padding: 44px 16px !important;
+	text-align: center;
+	color: var(--tc-muted);
+	font-size: 14px;
+	background: #fff;
+}
+body.tc-admin-2026 .wp-list-table tr.no-items td::before {
+	content: "";
+	display: block;
+	width: 40px;
+	height: 40px;
+	margin: 0 auto 12px;
+	border-radius: 12px;
+	background: var(--tc-brand-tint) no-repeat center / 20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b5f89' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3C/svg%3E");
+}
+
+/* Taxonomy lists: name column gets room; row actions sit in one line. */
+body.tc-admin-2026.edit-tags-php .wp-list-table .column-name { width: auto; min-width: 220px; }
+body.tc-admin-2026.edit-tags-php .wp-list-table .column-name .row-actions { white-space: nowrap; }
+body.tc-admin-2026.edit-tags-php .wp-list-table .column-slug { white-space: nowrap; }
+body.tc-admin-2026.edit-tags-php .wp-list-table .column-posts { width: 76px; text-align: right; }
+body.tc-admin-2026.edit-tags-php .wp-list-table .check-column { width: 44px; }
+body.tc-admin-2026.edit-tags-php .wp-list-table .column-description { color: var(--tc-muted); }
+body.tc-admin-2026.edit-tags-php .wp-list-table.fixed { table-layout: auto; }
+body.tc-admin-2026.edit-tags-php .wp-list-table .column-description { min-width: 90px; }
+
+/* ---- 16b. Legacy tc_wrap screens ---- */
+body.tc-admin-2026 #wpbody-content > .wrap.tc_wrap > h2:first-child,
+body.tc-admin-2026 #wpbody-content > .wrap.tc_wrap > h1.tc26-page-title {
+	color: var(--tc-ink);
+	font-size: 1.9rem;
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 1.2;
+	margin: 10px 0 18px;
+	padding: 0;
+}
+body.tc-admin-2026 #wpbody-content > .wrap.tc_wrap > p > a.tc_link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+	padding: 8px 12px;
+	border-radius: 10px;
+	background: var(--tc-brand-tint) !important;
+	color: var(--tc-brand-deep) !important;
+	font-size: 13px;
+	font-weight: 600;
+	text-transform: none !important;
+	letter-spacing: 0 !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+	border: 0 !important;
+}
+body.tc-admin-2026 #wpbody-content > .wrap.tc_wrap > p > a.tc_link::after { content: "\2197"; font-weight: 700; }
+body.tc-admin-2026 #wpbody-content > .wrap.tc_wrap > p > a.tc_link:hover { background: #E4DEF0 !important; }
+body.tc-admin-2026 .tc26-hide { display: none !important; }
+
+/* Add-Ons (Freemius screen) title like other pages. */
+body.tc-admin-2026 #wpbody-content > .wrap.fs-section > h2:first-of-type {
+	color: var(--tc-ink); font-family: var(--tc-font); font-size: 1.9rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; margin: 10px 0 18px;
+}
+/* Shadow tables (legacy lists such as Ticket Templates): header like list tables. */
+body.tc-admin-2026 table.shadow-table:not(.form-table) thead th {
+	font-size: 11px !important; font-weight: 700 !important; text-transform: uppercase; letter-spacing: .06em; color: var(--tc-muted) !important;
+}
+body.tc-admin-2026 #ticket_templates table.shadow-table thead th#ID { width: 64px; }
+body.tc-admin-2026 .form-table td select.tc26-switch-src + .chosen-container { display: none !important; }
+
+/* ================================================================== *
+ * 17. PAGE HEADER (tickera.com style) - screens with tc26Head
+ * ================================================================== */
+body.tc-admin-2026 {
+	--s-ink: #1A1428;
+	--s-muted: #6B7280;
+	--s-faint: #A39CB5;
+	--s-line: #ECEAF1;
+	--s-line-2: #F3F2F6;
+	--s-paper: #FAFAFA;
+	--s-brand: #6b5f89;
+	--s-brand-deep: #4A4262;
+	--s-brand-tint: #F2F0F7;
+	--s-accent: #ffdf3b;
+	--s-accent-deep: #D4B82F;
+	--s-card-shadow: 0 1px 2px rgba(26, 20, 40, .04), 0 18px 40px -28px rgba(26, 20, 40, .18);
+}
+body.tc-admin-2026 .tc26-hidden { display: none !important; }
+body.tc-admin-2026.tc26-has-head #wpcontent { background: var(--s-paper); }
+body.tc-admin-2026 .tc26-ph {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 24px;
+	margin: 14px 0 28px;
+	padding: 0 0 24px;
+	border-bottom: 1px solid var(--s-line);
+}
+body.tc-admin-2026 .tc26-ph-main { min-width: 0; }
+body.tc-admin-2026 .tc26-ph-eyebrow {
+	display: inline-flex; align-items: center; gap: 12px; margin: 0 0 14px;
+	font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--s-brand);
+}
+body.tc-admin-2026 .tc26-ph-eyebrow .line { width: 28px; height: 1px; background: var(--s-brand); }
+body.tc-admin-2026 #wpbody-content .wrap > .tc26-ph h1.tc26-ph-title {
+	display: block; margin: 0; padding: 0;
+	font-family: var(--tc-font); font-size: clamp(30px, 2.6vw, 40px); font-weight: 750; line-height: 1.04; letter-spacing: -0.035em; color: var(--s-ink);
+}
+body.tc-admin-2026 .tc26-ph-title em {
+	font-family: var(--tc-serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; padding-right: .08em;
+	background: linear-gradient(135deg, var(--s-brand) 0%, var(--s-accent-deep) 100%);
+	-webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+body.tc-admin-2026 .tc26-ph-desc { max-width: 640px; margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--s-muted); }
+body.tc-admin-2026 .tc26-ph-side { flex: none; display: flex; align-items: center; gap: 10px; }
+body.tc-admin-2026 #wpbody-content .wrap .tc26-ph-side a.tc26-ph-btn,
+body.tc-admin-2026 #wpbody-content .wrap a.tc26-ph-btn.tc26-empty-btn {
+	position: static; top: auto; display: inline-flex; align-items: center; gap: 8px; height: 44px; margin: 0; padding: 0 20px 0 16px;
+	border: 0; border-radius: 12px; background: var(--s-ink); color: #fff !important;
+	font: 650 14px/1 var(--tc-font); letter-spacing: -0.005em; text-decoration: none; text-shadow: none;
+	box-shadow: 0 10px 24px -12px rgba(26, 20, 40, .55); transition: background-color .15s ease, transform .15s ease;
+}
+body.tc-admin-2026 #wpbody-content .wrap a.tc26-ph-btn svg { color: var(--s-accent); }
+body.tc-admin-2026 #wpbody-content .wrap a.tc26-ph-btn:hover { background: #000 !important; transform: translateY(-1px); }
+body.tc-admin-2026 #wpbody-content .wrap .tc26-ph-side a.tc26-ph-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .55); }
+body.tc-admin-2026 .tc26-ph + hr.wp-header-end { display: none; }
+@media (max-width: 782px) {
+	body.tc-admin-2026 .tc26-ph { flex-direction: column; align-items: stretch; gap: 18px; margin-top: 8px; }
+	body.tc-admin-2026 .tc26-ph-desc { font-size: 14px; }
+	body.tc-admin-2026 #wpbody-content .wrap .tc26-ph-side a.tc26-ph-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ---- 17b. Page-level legacy lists (tc26-lc) ---- */
+body.tc-admin-2026 .tc26-lc { margin: 0 0 18px; border: 1px solid var(--s-line); border-radius: 18px; background: #fff; box-shadow: var(--s-card-shadow); overflow: hidden; }
+body.tc-admin-2026 .tc26-lc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 20px; border-bottom: 1px solid var(--s-line-2); }
+body.tc-admin-2026 .tc26-lc-count { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; color: var(--s-ink); }
+body.tc-admin-2026 .tc26-lc-count b { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--s-brand-tint); color: var(--s-brand-deep); font-size: 12px; font-weight: 650; font-variant-numeric: tabular-nums; }
+body.tc-admin-2026 .tc26-lc-head form.search-form { margin: 0; }
+body.tc-admin-2026 .tc26-lc-head p.search-box { display: flex; align-items: center; gap: 8px; margin: 0; float: none; position: static; }
+body.tc-admin-2026 .tc26-lc-search { position: relative; display: block; margin: 0; }
+body.tc-admin-2026 .tc26-lc-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--s-muted); pointer-events: none; }
+body.tc-admin-2026 #wpbody-content .tc26-lc-search input:is([type="text"], [type="search"]) { min-width: 0; background-image: none !important; width: 240px; height: 38px; margin: 0; padding: 0 12px 0 34px !important; border: 1px solid var(--s-line) !important; border-radius: 10px !important; background: #fff; font-size: 14px; box-shadow: none !important; }
+body.tc-admin-2026 #wpbody-content .tc26-lc-search input:is([type="text"], [type="search"]):focus { border-color: var(--s-brand) !important; box-shadow: 0 0 0 3px rgba(157, 143, 190, .28) !important; outline: none; }
+body.tc-admin-2026 #wpbody-content .tc26-lc table.shadow-table { margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+body.tc-admin-2026 #wpbody-content .tc26-lc table.shadow-table tbody tr:last-child td { border-bottom: 0 !important; }
+body.tc-admin-2026 #wpbody-content .tc26-lc a:is(.tc26-lc-name, .row-title) { font-weight: 650; color: var(--s-ink) !important; text-decoration: none; }
+body.tc-admin-2026 #wpbody-content .tc26-lc a:is(.tc26-lc-name, .row-title):hover { color: var(--s-brand) !important; text-decoration: underline; }
+body.tc-admin-2026 .tc26-lc-date { color: var(--s-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.tc-admin-2026 .tc26-lc .tc26-lc-pager { display: flex; justify-content: flex-end; height: auto; margin: 0; padding: 12px 20px; border-top: 1px solid var(--s-line-2); }
+body.tc-admin-2026 .tc26-lc .tc26-lc-pager .tablenav-pages { float: none; margin: 0; }
+body.tc-admin-2026 #wpbody-content .wrap.tc_wrap > p.tc26-lc-note { margin: 0; }
+body.tc-admin-2026 #wpbody-content .wrap.tc_wrap > p.tc26-lc-note a.tc_link { background: none !important; padding: 0 !important; color: var(--s-muted) !important; font-weight: 500; font-size: 13px; }
+body.tc-admin-2026 #wpbody-content .wrap.tc_wrap > p.tc26-lc-note a.tc_link:hover { color: var(--s-brand-deep) !important; text-decoration: underline !important; }
+@media (max-width: 782px) {
+	body.tc-admin-2026 .tc26-lc-head { padding: 14px 16px; }
+	body.tc-admin-2026 .tc26-lc-head form.search-form, body.tc-admin-2026 .tc26-lc-head p.search-box, body.tc-admin-2026 .tc26-lc-search { width: 100%; }
+	body.tc-admin-2026 .tc26-lc-search { flex: 1 1 auto; }
+	body.tc-admin-2026 #wpbody-content .tc26-lc-search input:is([type="text"], [type="search"]) { width: 100%; }
+	body.tc-admin-2026 .tc26-lc-head p.search-box { flex-wrap: nowrap; }
+	body.tc-admin-2026 #wpbody-content .tc26-lc-head p.search-box .button { flex: none; width: auto; min-width: 0; padding: 0 14px; }
+	body.tc-admin-2026 #wpbody-content .tc26-lc.tc26-lc-has-id table.shadow-table tr > :first-child { display: none; }
+	body.tc-admin-2026 #wpbody-content .tc26-lc table.shadow-table :is(th, td) { padding-left: 12px !important; padding-right: 12px !important; }
+}
+
+/* ---- 17c. Add-Ons filter ---- */
+body.tc-admin-2026 .tc26-af { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 18px; }
+body.tc-admin-2026 .tc26-af-seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--s-line); border-radius: 12px; background: #fff; }
+body.tc-admin-2026 .tc26-af-seg button {
+	display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent;
+	color: #4B4658; font: 600 13.5px/1 var(--tc-font); white-space: nowrap; cursor: pointer; transition: background-color .12s ease, color .12s ease;
+}
+body.tc-admin-2026 .tc26-af-seg button b { min-width: 20px; padding: 3px 6px; border-radius: 999px; background: var(--s-line-2); color: var(--s-muted); font-size: 11.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+body.tc-admin-2026 .tc26-af-seg button:hover { background: var(--s-paper); color: var(--s-ink); }
+body.tc-admin-2026 .tc26-af-seg button[aria-pressed="true"] { background: var(--s-ink); color: #fff; }
+body.tc-admin-2026 .tc26-af-seg button[aria-pressed="true"] b { background: rgba(255, 255, 255, .16); color: #fff; }
+body.tc-admin-2026 .tc26-af-seg button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .45); }
+body.tc-admin-2026 .tc26-af-search { position: relative; display: block; margin: 0; }
+body.tc-admin-2026 .tc26-af-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--s-muted); pointer-events: none; }
+body.tc-admin-2026 #wpbody-content .tc26-af-search input[type="search"] { width: 260px; height: 42px; margin: 0; padding: 0 12px 0 34px !important; border: 1px solid var(--s-line) !important; border-radius: 12px !important; background: #fff !important; font-size: 14px; box-shadow: none !important; }
+body.tc-admin-2026 #wpbody-content .tc26-af-search input[type="search"]:focus { border-color: var(--s-brand) !important; box-shadow: 0 0 0 3px rgba(157, 143, 190, .28) !important; outline: none; }
+body.tc-admin-2026 .tc26-af-empty { margin: 0 0 24px; padding: 28px; border: 1px dashed var(--s-line); border-radius: 16px; background: #fff; color: var(--s-muted); font-size: 14px; text-align: center; }
+body.tc-admin-2026 .tc26-af-empty[hidden] { display: none; }
+body.tc-admin-2026 #fs_addons .fs-card.fs-addon.tc26-hidden { display: none !important; }
+@media (max-width: 782px) {
+	body.tc-admin-2026 .tc26-af-seg { width: 100%; }
+	body.tc-admin-2026 .tc26-af-seg button { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+	body.tc-admin-2026 .tc26-af-search, body.tc-admin-2026 #wpbody-content .tc26-af-search input[type="search"] { width: 100%; }
+}
+
+/* ---- 17d. Empty states ---- */
+body.tc-admin-2026 .wp-list-table tr.no-items td.tc26-empty-cell { padding: 56px 24px !important; }
+body.tc-admin-2026 .wp-list-table tr.no-items td.tc26-empty-cell::before { display: none; }
+body.tc-admin-2026 .tc26-empty { display: flex; flex-direction: column; align-items: center; max-width: 440px; margin: 0 auto; text-align: center; }
+body.tc-admin-2026 .tc26-empty-ico {
+	width: 56px; height: 56px; margin: 0 0 16px; border-radius: 16px;
+	background: var(--s-brand-tint) no-repeat center / 26px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b5f89' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='16' rx='3'/%3E%3Cpath d='M3 10h18M8 15h5'/%3E%3C/svg%3E");
+}
+body.tc-admin-2026 .tc26-empty strong { font: 700 17px/1.3 var(--tc-font); letter-spacing: -0.015em; color: var(--s-ink); }
+body.tc-admin-2026 .tc26-empty p { margin: 8px 0 0; font-size: 14px; line-height: 1.55; color: var(--s-muted); }
+body.tc-admin-2026 #wpbody-content .wrap .tc26-empty a.tc26-empty-btn { margin-top: 20px; }
+/* Nothing to select, sort or filter yet: hide the table chrome around the empty state. */
+body.tc-admin-2026.tc26-list-empty .wp-list-table tfoot,
+body.tc-admin-2026.tc26-list-empty .wp-list-table thead,
+body.tc-admin-2026.tc26-list-empty #posts-filter .tablenav,
+body.tc-admin-2026.tc26-list-empty #posts-filter .search-box,
+body.tc-admin-2026.tc26-list-empty:not(.tc26-list-has-views) .subsubsub { display: none !important; }
+body.tc-admin-2026.tc26-list-empty.edit-tags-php #col-right .tablenav,
+body.tc-admin-2026.tc26-list-empty.edit-tags-php .search-form { display: none !important; }
+
+/* ---- 17e. List table paging: one line, everything centred on the same axis ---- */
+body.tc-admin-2026 .tablenav .tablenav-pages { display: inline-flex; align-items: center; gap: 12px; height: auto; }
+body.tc-admin-2026 .tablenav .tablenav-pages .displaying-num { margin: 0; line-height: 32px; }
+body.tc-admin-2026 .tablenav .tablenav-pages .pagination-links { display: inline-flex; align-items: center; gap: 4px; }
+body.tc-admin-2026 .tablenav .tablenav-pages .paging-input {
+	display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 4px; line-height: 1; white-space: nowrap; vertical-align: middle;
+}
+body.tc-admin-2026 .tablenav .tablenav-pages .paging-input input.current-page {
+	width: 40px; height: 32px; min-height: 32px; margin: 0; padding: 0 4px !important; text-align: center; font-size: 13px; line-height: 30px; box-sizing: border-box;
+}
+body.tc-admin-2026 .tablenav .tablenav-pages .tablenav-paging-text { display: inline-flex; align-items: center; gap: 4px; line-height: 1; color: var(--s-muted); font-size: 13px; }
+body.tc-admin-2026 .tablenav .tablenav-pages .tablenav-paging-text .total-pages { color: var(--s-ink); font-weight: 600; }
+@media (max-width: 782px) {
+	/* Filters wrap instead of pushing the page sideways. */
+	body.tc-admin-2026 .tablenav .actions { flex-wrap: wrap !important; max-width: 100%; min-width: 0; }
+	body.tc-admin-2026 .tablenav .actions select { flex: 1 1 calc(50% - 8px); min-width: 0; max-width: 100%; }
+	body.tc-admin-2026 .tablenav .actions .button { flex: none; }
+	body.tc-admin-2026 .tablenav .tablenav-pages .paging-input input.current-page,
+	body.tc-admin-2026 .tablenav .tablenav-pages .pagination-links .button,
+	body.tc-admin-2026 .tablenav .tablenav-pages .tablenav-pages-navspan { height: 40px; min-height: 40px; min-width: 40px; }
+	body.tc-admin-2026 .tablenav .tablenav-pages .paging-input { height: 40px; }
+	/* Search: field and button on one line. */
+	body.tc-admin-2026 #posts-filter p.search-box,
+	body.tc-admin-2026 form p.search-box { display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; width: 100%; }
+	body.tc-admin-2026 p.search-box input:is([type="search"], [type="text"]) { flex: 1 1 auto; min-width: 0 !important; width: auto !important; }
+	body.tc-admin-2026 p.search-box .button { flex: none; }
+}
+body.tc-admin-2026 #wpbody-content .wrap .tc26-ph-side a.tc26-ph-btn.is-secondary { border: 1px solid var(--s-line); background: #fff; color: var(--s-ink) !important; box-shadow: 0 1px 2px rgba(26, 20, 40, .05); }
+body.tc-admin-2026 #wpbody-content .wrap .tc26-ph-side a.tc26-ph-btn.is-secondary svg { color: var(--s-muted); }
+body.tc-admin-2026 #wpbody-content .wrap .tc26-ph-side a.tc26-ph-btn.is-secondary:hover { background: var(--s-paper) !important; border-color: var(--s-faint); }
+
+/* Legacy ticket template editor: readable numbers, clearer element titles. */
+body.tc-admin-2026 #wpbody-content input.ticket_margin { width: 52px !important; min-width: 52px; text-align: center; }
+body.tc-admin-2026 #wpbody-content .drop-area .elements-wrap .element_title { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; color: var(--s-ink); }
+
+/* ---- 17f. Ticket Designer template cards ---- */
+body.tc-admin-2026 .venuera-template-card { border: 1px solid var(--s-line) !important; border-radius: 18px !important; box-shadow: var(--s-card-shadow) !important; overflow: hidden; background: #fff; }
+body.tc-admin-2026 .venuera-template-thumbnail { background: var(--s-paper) !important; border-bottom: 1px solid var(--s-line-2); }
+body.tc-admin-2026 .venuera-template-placeholder {
+	background: repeating-linear-gradient(135deg, var(--s-brand-tint) 0 14px, #fff 14px 28px) !important;
+	color: var(--s-brand) !important;
+}
+body.tc-admin-2026 .venuera-template-placeholder .dashicons { color: var(--s-brand) !important; opacity: .7; }
+body.tc-admin-2026 .venuera-template-placeholder span:not(.dashicons) { color: var(--s-muted) !important; font-weight: 600; }
+body.tc-admin-2026 .venuera-template-info h3 { font: 700 16px/1.3 var(--tc-font) !important; letter-spacing: -0.015em; color: var(--s-ink) !important; }
+body.tc-admin-2026 .venuera-template-badge { background: var(--s-ink) !important; color: var(--s-accent) !important; border-radius: 999px !important; font-weight: 700 !important; letter-spacing: .06em; }
+
+
+/* Delete confirmation (2026). */
+.tc26-confirm { position: fixed; inset: 0; z-index: 100100; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(26, 20, 40, .45); animation: tc26-fade .12s ease-out; }
+.tc26-confirm-box { width: 100%; max-width: 420px; padding: 24px; border-radius: var(--tc-r-lg, 16px); background: #fff; box-shadow: 0 24px 60px rgba(26, 20, 40, .25); color: var(--tc-ink, #1A1428); font-family: inherit; }
+.tc26-confirm-ico { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 12px; background: #FDECEA; color: #B42318; }
+.tc26-confirm h2 { margin: 0 0 6px; font-size: 18px; font-weight: 650; line-height: 1.3; color: inherit; }
+.tc26-confirm p { margin: 0 0 20px; font-size: 14px; line-height: 1.5; color: #6B7280; word-break: break-word; }
+.tc26-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.tc26-confirm-actions button { height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tc26-confirm-cancel { border: 1px solid #ECEAF1; background: #fff; color: var(--tc-ink, #1A1428); }
+.tc26-confirm-cancel:hover { background: #F3F2F6; }
+.tc26-confirm-ok { border: 1px solid #B42318; background: #B42318; color: #fff; }
+.tc26-confirm-ok:hover { background: #912018; }
+.tc26-confirm-actions button:focus-visible { outline: 2px solid var(--tc-brand, #6b5f89); outline-offset: 2px; }
+.tc26-confirm-actions button:disabled { opacity: .6; cursor: default; }
+@keyframes tc26-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tc26-confirm { animation: none; } }
+
+/* Discount Codes: the page header already names the screen, so the list card
+   needs no second title, and Add New sits on its own instead of in a card. */
+body.tc-admin-2026 .tc-discount-codes-content .tc-discount-actions .postbox { background: transparent; border: 0; box-shadow: none; padding: 0; margin: 0 0 16px; }
+body.tc-admin-2026 .tc-discount-codes-content .tc-discount-actions .form-table,
+body.tc-admin-2026 .tc-discount-codes-content .tc-discount-actions .form-table th { padding: 0; margin: 0; }
+body.tc-admin-2026 .tc-discount-codes-content .tc-discount-codes .postbox > h3 > span { display: none; }
+body.tc-admin-2026 .tc-discount-codes-content .tc-discount-codes .postbox > h3 { display: flex; justify-content: flex-end; }

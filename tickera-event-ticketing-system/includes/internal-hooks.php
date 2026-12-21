@@ -765,7 +765,9 @@ if ( ! function_exists( 'tickera_order_field_value' ) ) {
             return esc_html( apply_filters( 'tickera_cart_currency_and_format', $value[ 'tax_total' ] ) );
 
         } else {
-            return $value;
+            // An order without the expected value (e.g. imported, or an older order without
+            // a total): the column shows nothing instead of failing on the whole array.
+            return ( is_array( $value ) || is_object( $value ) ) ? '-' : $value;
         }
     }
 }
@@ -1186,6 +1188,10 @@ if ( ! function_exists( 'tickera_discount_values' ) ) {
             case 'usage_limit':
             case 'discount_per_user':
                 $value = ( ! $value ) ? __( 'Unlimited', 'tickera-event-ticketing-system' ) : $value;
+                break;
+
+            case 'expiry_date':
+                $value = ( '' == trim( (string) $value ) ) ? __( 'No expiry', 'tickera-event-ticketing-system' ) : $value;
                 break;
 
             case 'discount_availability':

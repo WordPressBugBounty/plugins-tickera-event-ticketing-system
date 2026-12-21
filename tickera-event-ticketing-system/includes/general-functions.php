@@ -176,6 +176,115 @@ if ( ! function_exists( 'tickera_check_ajax' ) ) {
  *
  * @since 3.5.3.0
  */
+if ( ! function_exists( 'tickera_final_cart_check_quantities' ) ) {
+
+    /**
+     * Cart quantities above the tickets left (ticket type quantity, or the event
+     * limit when the event limits tickets per event).
+     *
+     * @param array $cart            Ticket type ID => quantity.
+     * @param array $tickets_soldout Ticket types already reported as sold out.
+     * @return array { cart: lowered quantities, messages: string[] }
+     *
+     * @since 4.0.0.0
+     */
+    function tickera_final_cart_check_quantities( $cart, $tickets_soldout = [] ) {
+
+        $messages = [];
+        $per_event = [];
+
+        foreach ( (array) $cart as $ticket_type_id => $quantity ) {
+
+            $ticket_type_id = (int) $ticket_type_id;
+            $quantity = (int) $quantity;
+
+            if ( $quantity < 1 || in_array( $ticket_type_id, (array) $tickets_soldout ) ) {
+                continue;
+            }
+
+            /**
+             * Skip this check for a ticket type. Add-ons that check quantities
+             * themselves return true, e.g. Recurring Events checks each date.
+             *
+             * @since 4.0.0.0
+             * @param bool $skip           Skip the quantity check.
+             * @param int  $ticket_type_id Ticket type ID.
+             * @param int  $quantity       Quantity in the cart.
+             */
+            if ( tickera_apply_filters( 'tickera_final_cart_check_skip_quantity', false, $ticket_type_id, $quantity ) ) {
+                continue;
+            }
+
+            $event_id = (int) get_post_meta( $ticket_type_id, 'event_name', true );
+
+            if ( $event_id && get_post_meta( $event_id, 'limit_level', true ) ) {
+                $per_event[ $event_id ][ $ticket_type_id ] = $quantity;
+                continue;
+            }
+
+            $left = tickera_get_tickets_count_left( $ticket_type_id );
+            if ( is_numeric( $left ) && $quantity > (int) $left ) {
+                $cart[ $ticket_type_id ] = max( 0, (int) $left );
+                $messages[] = tickera_final_cart_check_left_message( $ticket_type_id, (int) $left );
+            }
+        }
+
+        foreach ( $per_event as $event_id => $lines ) {
+
+            $left = tickera_get_event_tickets_count_left( $event_id );
+            if ( ! is_numeric( $left ) ) {
+                continue;
+            }
+
+            $left = (int) $left;
+            if ( array_sum( $lines ) <= $left ) {
+                continue;
+            }
+
+            // Keep the first lines up to what is left.
+            foreach ( $lines as $ticket_type_id => $quantity ) {
+                $keep = min( $quantity, $left );
+                if ( $keep < $quantity ) {
+                    $cart[ $ticket_type_id ] = $keep;
+                    $messages[] = tickera_final_cart_check_left_message( $ticket_type_id, $keep );
+                }
+                $left -= $keep;
+            }
+        }
+
+        foreach ( $cart as $ticket_type_id => $quantity ) {
+            if ( (int) $quantity < 1 ) {
+                unset( $cart[ $ticket_type_id ] );
+            }
+        }
+
+        return [ 'cart' => $cart, 'messages' => $messages ];
+    }
+}
+
+if ( ! function_exists( 'tickera_final_cart_check_left_message' ) ) {
+
+    /**
+     * "Only N tickets left" / "sold out" for a ticket type.
+     *
+     * @param int $ticket_type_id Ticket type ID.
+     * @param int $left           Tickets left.
+     * @return string
+     *
+     * @since 4.0.0.0
+     */
+    function tickera_final_cart_check_left_message( $ticket_type_id, $left ) {
+
+        $title = get_the_title( $ticket_type_id );
+
+        return ( $left > 0 )
+            /* translators: 1: Number of tickets left, 2: Ticket type name. */
+            ? esc_html( sprintf( _n( 'Only %1$d "%2$s" ticket is left. The quantity in your cart was lowered.', 'Only %1$d "%2$s" tickets are left. The quantity in your cart was lowered.', $left, 'tickera-event-ticketing-system' ), $left, $title ) )
+            /* translators: %s: Ticket type name. */
+            : esc_html( sprintf( __( '%s has been sold out.', 'tickera-event-ticketing-system' ), $title ) );
+    }
+}
+
 if ( ! function_exists( 'tickera_final_cart_check' ) ) {
 
     function tickera_final_cart_check( $cart ) {
@@ -195,13 +304,29 @@ if ( ! function_exists( 'tickera_final_cart_check' ) ) {
             }
         }
 
+        /*
+         * Enough tickets left for the quantities in the cart? The cart was checked when
+         * the buyer left the cart page, but someone else may have bought tickets since.
+         * Quantities above what is left are lowered and the buyer is sent back to the cart.
+         */
+        $over = tickera_final_cart_check_quantities( $cart, $tickets_soldout );
+        if ( $over[ 'messages' ] ) {
+            $error_numbers++;
+            $tc->set_cart_cookie( $over[ 'cart' ] );
+            $tc->session->set( 'tc_cart_errors', implode( '<br>', $over[ 'messages' ] ) );
+        }
+
         // Discount code validation
         $discount_code = $tc->session->get( 'tc_discount_code' );
         if ( $discount_code ) {
             $tickera_discount = ( new \Tickera\TC_Discounts() )->discounted_cart_total( false, $discount_code );
             if ( ! $tickera_discount[ 'success' ] ) {
-                $tc->session->set( 'tc_cart_errors', $tickera_discount[ 'message' ] );
+                $tc->session->set( 'tc_cart_errors', trim( implode( '<br>', array_filter( array( $over[ 'messages' ] ? implode( '<br>', $over[ 'messages' ] ) : '', $tickera_discount[ 'message' ] ) ) ) ) );
                 $error_numbers++;
+
+                // The code can not be used (expired, used up...): take it off the cart, so the buyer sees
+                // the message and the price without it, and is not sent back here on every try.
+                ( new \Tickera\TC_Discounts() )->unset_discount();
             }
         }
 
@@ -390,6 +515,68 @@ if ( ! function_exists( 'tickera_session_write_close' ) ) {
         if ( session_id() || isset( $_SESSION ) || session_status() == PHP_SESSION_ACTIVE ) {
             @session_write_close();
         }
+    }
+}
+
+if ( ! function_exists( 'tickera_order_status_sql' ) ) {
+
+    /**
+     * SQL for the status of the order a ticket belongs to, for queries over ticket posts.
+     * Standalone orders are posts, so it is the order post's status. Bridge for WooCommerce
+     * replaces it when WooCommerce keeps orders in its own tables (HPOS), where the order post is
+     * only a placeholder ("draft") whatever the order's real status is.
+     *
+     * @param string $parent_column Column holding the order ID, e.g. "wp.post_parent".
+     * @return string
+     *
+     * @since 4.0.0.0
+     */
+    function tickera_order_status_sql( $parent_column = 'wp.post_parent' ) {
+        global $wpdb;
+        $sql = "( SELECT post_status FROM {$wpdb->posts} tc_os WHERE tc_os.ID = {$parent_column} )";
+        return (string) apply_filters( 'tickera_order_status_sql', $sql, $parent_column );
+    }
+}
+
+if ( ! function_exists( 'tickera_keep_settings_not_shown' ) ) {
+
+    /**
+     * A settings screen saves only the fields it shows. Keep the stored values of fields the screen
+     * did not show (for example the standalone currency, tax and e-mail settings, which are hidden
+     * while Bridge for WooCommerce is active), so switching modes later does not lose them.
+     * A field the screen showed and did not post (an unticked checkbox) is still cleared.
+     *
+     * @param array $posted  Sanitized values from the form.
+     * @param mixed $stored  The option as stored before saving.
+     * @param array $fields  Field definitions (field_name, section) the screen could show.
+     * @param array $sections Section definitions (name) the screen showed.
+     * @return array
+     *
+     * @since 4.0.0.0
+     */
+    function tickera_keep_settings_not_shown( $posted, $stored, $fields, $sections ) {
+        $posted = is_array( $posted ) ? $posted : [];
+        if ( ! is_array( $stored ) ) {
+            return $posted;
+        }
+        $shown_sections = [];
+        foreach ( (array) $sections as $section ) {
+            if ( isset( $section[ 'name' ] ) ) {
+                $shown_sections[ $section[ 'name' ] ] = true;
+            }
+        }
+        $shown = [];
+        foreach ( (array) $fields as $field ) {
+            if ( isset( $field[ 'field_name' ] ) && isset( $field[ 'section' ] ) && isset( $shown_sections[ $field[ 'section' ] ] ) ) {
+                $shown[ $field[ 'field_name' ] ] = true;
+            }
+        }
+        foreach ( $stored as $key => $value ) {
+            if ( ! array_key_exists( $key, $posted ) && ! isset( $shown[ $key ] ) ) {
+                $posted[ $key ] = $value;
+            }
+        }
+        return $posted;
     }
 }
 
@@ -954,7 +1141,17 @@ if ( ! function_exists( 'tickera_get_tickets_user_purchased_count' ) ) {
             $sold_count = $sold_count + $quantity;
         }
 
-        return $sold_count;
+        /**
+         * Tickets a user already bought (for "Max tickets per user"). Add-ons can
+         * narrow it, e.g. to one date of a recurring event.
+         *
+         * @since 4.0.0.0
+         * @param int      $sold_count     Tickets bought.
+         * @param int      $user_id        User ID.
+         * @param int|null $ticket_type_id Ticket type ID, or null for all.
+         * @param int[]    $order_ids      The user's orders that were counted.
+         */
+        return tickera_apply_filters( 'tickera_tickets_user_purchased_count', $sold_count, $user_id, $ticket_type_id, $user_purchase );
     }
 }
 
@@ -983,12 +1180,22 @@ if ( ! function_exists( 'tickera_get_tickets_count_left' ) ) {
         }
 
         if ( $unlimited ) {
-            return '∞';
+            $left = '∞';
 
         } else {
             $quantity_sold = tickera_get_tickets_count_sold( $ticket_id );
-            return ( $global_quantity_available > $quantity_sold ) ? abs( $global_quantity_available - $quantity_sold ) : 0;
+            $left = ( $global_quantity_available > $quantity_sold ) ? abs( $global_quantity_available - $quantity_sold ) : 0;
         }
+
+        /**
+         * Tickets left for a ticket type. Add-ons can narrow it, e.g. to one date
+         * of a recurring event.
+         *
+         * @since 4.0.0.0
+         * @param int|string $left      Tickets left, or '∞' when unlimited.
+         * @param int        $ticket_id Ticket type ID.
+         */
+        return tickera_apply_filters( 'tickera_tickets_count_left', $left, $ticket_id );
     }
 }
 
@@ -1017,6 +1224,23 @@ if ( ! function_exists( 'tickera_get_tickets_count_sold' ) ) {
             return 0;
         }
 
+        /**
+         * Meta query used to count sold tickets. Add-ons can add clauses, e.g. to
+         * count only the tickets of one date of a recurring event.
+         *
+         * @since 4.0.0.0
+         * @param array $meta_query Meta query.
+         * @param int[] $ticket_ids Ticket type IDs.
+         */
+        $sold_meta_query = tickera_apply_filters( 'tickera_tickets_count_sold_meta_query', [
+            [
+                'key' => 'ticket_type_id',
+                'value' => $ticket_ids,
+                'compare' => 'IN',
+                'type' => 'NUMERIC',
+            ],
+        ], $ticket_ids );
+
         $sold_records = get_posts( [
             'post_type' => 'tc_tickets_instances',
             'post_status' => 'publish',
@@ -1026,18 +1250,43 @@ if ( ! function_exists( 'tickera_get_tickets_count_sold' ) ) {
             'update_post_meta_cache' => false,
             'update_post_term_cache' => false,
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required to count ticket instances for the selected ticket type IDs.
-            'meta_query' => [
-                [
-                    'key' => 'ticket_type_id',
-                    'value' => $ticket_ids,
-                    'compare' => 'IN',
-                    'type' => 'NUMERIC',
-                ],
-            ],
+            'meta_query' => $sold_meta_query,
         ] );
+
+        /*
+         * WooCommerce orders stored in HPOS tables (Bridge for WooCommerce) only keep a
+         * "shop_order_placehold" post with status "draft" in wp_posts, so the order
+         * status has to come from the wc_orders table, otherwise those tickets never count.
+         * @since 4.0.0.0
+         */
+        $hpos_statuses = [];
+        $parent_ids = array_values( array_unique( array_filter( array_map( 'intval', $sold_records ) ) ) );
+        if ( $parent_ids ) {
+            global $wpdb;
+            $in = implode( ',', $parent_ids );
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs only.
+            $placeholders = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE ID IN ({$in}) AND post_type = 'shop_order_placehold'" );
+            if ( $placeholders ) {
+                $table = $wpdb->prefix . 'wc_orders';
+                if ( $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) ) {
+                    $in = implode( ',', array_map( 'intval', $placeholders ) );
+                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs only.
+                    foreach ( $wpdb->get_results( "SELECT id, status FROM {$table} WHERE id IN ({$in})" ) as $row ) {
+                        $hpos_statuses[ (int) $row->id ] = (string) $row->status;
+                    }
+                }
+            }
+        }
+        $hpos_skip = [ 'trash', 'draft', 'checkout-draft', 'wc-checkout-draft', 'wc-failed', 'wc-cancelled', 'wc-refunded' ];
 
         $sold_count = 0;
         foreach ( $sold_records as $sold_record_parent_id ) {
+            if ( isset( $hpos_statuses[ (int) $sold_record_parent_id ] ) ) {
+                if ( ! in_array( $hpos_statuses[ (int) $sold_record_parent_id ], $hpos_skip ) ) {
+                    $sold_count++;
+                }
+                continue;
+            }
             $order_status = get_post_status( $sold_record_parent_id );
             if ( ! in_array( $order_status, $skip_statuses ) ) {
                 $sold_count++;
@@ -2389,6 +2638,75 @@ if ( ! function_exists( 'tickera_get_price_formats' ) ) {
     }
 }
 
+if ( ! function_exists( 'tickera_store_currency_code' ) ) {
+
+    /**
+     * Currency code of the store (Tickera settings), "USD" when none is set.
+     *
+     * @return string
+     */
+    function tickera_store_currency_code() {
+        $s = get_option( 'tickera_general_setting', array() );
+        return is_array( $s ) && ! empty( $s[ 'currencies' ] ) ? (string) $s[ 'currencies' ] : 'USD';
+    }
+}
+
+if ( ! function_exists( 'tickera_shown_currency' ) ) {
+
+    /**
+     * What prices show next to the amount: the symbol when one is saved, otherwise the code.
+     * Same rule as TC::get_cart_currency().
+     *
+     * @return string
+     */
+    function tickera_shown_currency() {
+        $s = get_option( 'tickera_general_setting', array() );
+        return is_array( $s ) && isset( $s[ 'currency_symbol' ] ) && '' !== (string) $s[ 'currency_symbol' ] ? (string) $s[ 'currency_symbol' ] : tickera_store_currency_code();
+    }
+}
+
+if ( ! function_exists( 'tickera_currency_symbol_for' ) ) {
+
+    /**
+     * Usual symbol of a currency code (for suggestions only), or the code itself.
+     *
+     * @param string $code ISO code.
+     * @return string
+     */
+    function tickera_currency_symbol_for( $code ) {
+        $code = strtoupper( (string) $code );
+        if ( function_exists( 'get_woocommerce_currency_symbols' ) ) {
+            $all = get_woocommerce_currency_symbols();
+            if ( isset( $all[ $code ] ) ) {
+                return html_entity_decode( $all[ $code ], ENT_QUOTES, 'UTF-8' );
+            }
+        }
+        $map = array(
+            'USD' => '$', 'EUR' => '€', 'GBP' => '£', 'JPY' => '¥', 'CNY' => '¥', 'AUD' => '$', 'CAD' => '$', 'NZD' => '$',
+            'CHF' => 'CHF', 'SEK' => 'kr', 'NOK' => 'kr', 'DKK' => 'kr', 'ISK' => 'kr', 'PLN' => 'zł', 'CZK' => 'Kč',
+            'HUF' => 'Ft', 'RON' => 'lei', 'BGN' => 'лв.', 'RSD' => 'din', 'BAM' => 'KM', 'MKD' => 'ден', 'HRK' => 'kn',
+            'TRY' => '₺', 'RUB' => '₽', 'UAH' => '₴', 'INR' => '₹', 'BRL' => 'R$', 'MXN' => '$', 'ZAR' => 'R', 'ILS' => '₪',
+            'KRW' => '₩', 'SGD' => '$', 'HKD' => '$', 'THB' => '฿', 'PHP' => '₱', 'MYR' => 'RM', 'IDR' => 'Rp', 'AED' => 'د.إ',
+            'SAR' => 'ر.س', 'NGN' => '₦', 'KES' => 'KSh', 'GHS' => '₵', 'EGP' => 'E£', 'ARS' => '$', 'CLP' => '$', 'COP' => '$',
+        );
+        return isset( $map[ $code ] ) ? $map[ $code ] : $code;
+    }
+}
+
+if ( ! function_exists( 'tickera_currency_symbol_help' ) ) {
+
+    /**
+     * Help under the "Currency symbol" setting: what prices show now when it is empty.
+     *
+     * @return string
+     */
+    function tickera_currency_symbol_help() {
+        $code = tickera_store_currency_code();
+        /* translators: 1: currency code, 2: example symbol */
+        return sprintf( __( 'Leave empty to show the code (%1$s) next to prices, or enter a symbol such as %2$s.', 'tickera-event-ticketing-system' ), $code, tickera_currency_symbol_for( $code ) );
+    }
+}
+
 /**
  * Deprecated function "tc_get_currency_positions".
  * @since 3.5.3.0
@@ -2407,7 +2725,8 @@ if ( ! function_exists( 'tickera_get_currency_positions' ) ) {
             }
         }
 
-        $symbol = ( isset( $tickera_general_settings[ 'currency_symbol' ] ) && $tickera_general_settings[ 'currency_symbol' ] != '' ? $tickera_general_settings[ 'currency_symbol' ] : ( isset( $tickera_general_settings[ 'currencies' ] ) ? $tickera_general_settings[ 'currencies' ] : '$' ) );
+        // The symbol prices really show (the code when no symbol is saved), as TC::get_cart_currency().
+        $symbol = tickera_shown_currency();
         ?>
         <select name="tickera_general_setting[<?php echo esc_html( $field_name ); ?>]">
             <option value="pre_space" <?php selected( $checked, 'pre_space', true ); ?>><?php echo esc_html( $symbol . ' 10' ); ?></option>
@@ -3299,7 +3618,7 @@ if ( ! function_exists( 'tickera_get_ticket_instance_event_front' ) ) {
         if ( ! empty( $event_id ) && get_post( $event_id ) ) {
             $event = new \Tickera\TC_Event( $event_id );
             echo wp_kses_post( '<a href="' . esc_url( tickera_apply_filters( 'tickera_email_event_permalink', get_the_permalink( $event->details->ID ), $event_id, $ticket_instance_id ) ) . '">' . esc_html( $event->details->post_title ) . '</a>' );
-            tickera_do_action( 'tickera_after_event_title_table_front_event_permalink', $event_id );
+            tickera_do_action( 'tickera_after_event_title_table_front_event_permalink', $event_id, (int) $ticket_instance_id );
         } else {
             esc_html_e( 'N/A', 'tickera-event-ticketing-system' );
         }
@@ -4003,7 +4322,7 @@ if ( ! function_exists( 'tickera_get_order_event' ) ) {
         $cart_info = tickera_apply_filters( 'tickera_order_cart_info', get_post_meta( $post_id, 'tc_cart_info', true ), $post_id );
 
         $owner_data = isset( $cart_info[ 'owner_data' ] ) ? $cart_info[ 'owner_data' ] : array();
-        $tickets = count( $cart_contents );
+        $tickets = is_array( $cart_contents ) ? count( $cart_contents ) : 0;
 
         $args = array(
             'posts_per_page' => -1,
@@ -4065,7 +4384,7 @@ if ( ! function_exists( 'tickera_get_order_event' ) ) {
             }
             ?>
         </table>
-        <?php if ( count( $tickets ) == 0 && count( $cart_contents ) > 0 ) { ?>
+        <?php if ( count( $tickets ) == 0 && is_array( $cart_contents ) && count( $cart_contents ) > 0 ) { ?>
             <div class="tc_order_tickets_warning">
             <?php esc_html_e( 'We can\'t find any ticket associated with this order. It seems that attendee info / ticket is deleted.', 'tickera-event-ticketing-system' ); ?>
             </div><?php
@@ -5333,3 +5652,109 @@ if ( ! function_exists( 'tickera_get_posts' ) ) {
 
 require_once( "wizard-functions.php" );
 require_once( "internal-hooks.php" );
+
+if ( ! function_exists( 'tickera_api_keys_early_actions' ) ) {
+
+    /**
+     * Settings > API Access: delete one key or several BEFORE the page is printed, then
+     * redirect back to the list. Done while printing, the redirect failed with
+     * "Cannot modify header information - headers already sent" (bulk delete), and the
+     * address kept "action=delete", so a reload ran the delete again.
+     */
+    function tickera_api_keys_early_actions() {
+        // phpcs:disable WordPress.Security.NonceVerification -- Nonces are checked below, per action.
+        global $tc;
+        $page = isset( $_GET[ 'page' ] ) ? sanitize_key( wp_unslash( $_GET[ 'page' ] ) ) : '';
+        $tab = isset( $_GET[ 'tab' ] ) ? sanitize_key( wp_unslash( $_GET[ 'tab' ] ) ) : '';
+        $settings_page = ( is_object( $tc ) && isset( $tc->name ) ? $tc->name : 'tc' ) . '_settings';
+
+        if ( $settings_page !== $page || 'api' !== $tab ) {
+            return;
+        }
+
+        $single = isset( $_GET[ 'action' ], $_GET[ 'ID' ] ) && 'delete' === sanitize_key( wp_unslash( $_GET[ 'action' ] ) ) && ! isset( $_POST[ '_wpnonce' ] );
+        $bulk = isset( $_POST[ 'tc_bulk_api_keys_request' ] );
+
+        if ( ! $single && ! $bulk ) {
+            return;
+        }
+
+        if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'manage_api_settings_cap' ) ) {
+            return; // The page itself says "Access Denied".
+        }
+
+        $can_delete = current_user_can( 'manage_options' ) || current_user_can( 'delete_api_key_cap' );
+        $back = array(
+            'post_type' => 'tc_events',
+            'page' => $page,
+            'tab' => $tab,
+        );
+
+        if ( $single ) {
+            $id = absint( $_GET[ 'ID' ] );
+            check_admin_referer( 'delete_' . $id );
+
+            if ( isset( $_GET[ 'page_num' ] ) ) {
+                $back[ 'page_num' ] = max( 1, absint( $_GET[ 'page_num' ] ) );
+            }
+
+            if ( ! $can_delete ) {
+                $back[ 'tc_api_keys_bulk_error' ] = 'permission';
+
+            } else {
+                $post = get_post( $id );
+                $ok = $post && 'tc_api_keys' === $post->post_type && ( new \Tickera\TC_API_Key( $id ) )->delete_api_key( true );
+                $back[ $ok ? 'tc_api_keys_bulk_deleted' : 'tc_api_keys_bulk_failed' ] = 1;
+            }
+
+        } else {
+            check_admin_referer( 'tickera_bulk_delete_api_keys', 'tc_bulk_api_keys_nonce' );
+            $page_num = isset( $_POST[ 'page_num' ] ) ? max( 1, absint( wp_unslash( $_POST[ 'page_num' ] ) ) ) : 1;
+            $search = isset( $_POST[ 's' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 's' ] ) ) : '';
+            $action = isset( $_POST[ 'bulk_action' ] ) ? sanitize_key( wp_unslash( $_POST[ 'bulk_action' ] ) ) : '';
+            $ids = isset( $_POST[ 'api_key_ids' ] ) ? array_values( array_unique( array_filter( array_map( 'absint', (array) wp_unslash( $_POST[ 'api_key_ids' ] ) ) ) ) ) : array();
+            $back[ 'page_num' ] = $page_num;
+
+            if ( '' !== $search ) {
+                $back[ 's' ] = $search;
+            }
+
+            if ( ! $can_delete ) {
+                $back[ 'tc_api_keys_bulk_error' ] = 'permission';
+
+            } elseif ( 'delete' !== $action || ! $ids ) {
+                $back[ 'tc_api_keys_bulk_error' ] = 'no_selection';
+
+            } else {
+                $deleted = 0;
+                $failed = 0;
+
+                foreach ( $ids as $id ) {
+                    $post = get_post( $id );
+
+                    if ( $post && 'tc_api_keys' === $post->post_type && ( new \Tickera\TC_API_Key( $id ) )->delete_api_key( true ) ) {
+                        $deleted++;
+
+                    } else {
+                        $failed++;
+                    }
+                }
+
+                // If the last page became empty, go to the nearest page that still has keys.
+                $remaining = new \Tickera\TC_API_Keys_Search( $search, 1 );
+                $back[ 'page_num' ] = min( $page_num, max( 1, (int) ceil( $remaining->get_count_of_all() / max( 1, $remaining->per_page ) ) ) );
+                $back[ 'tc_api_keys_bulk_deleted' ] = $deleted;
+
+                if ( $failed ) {
+                    $back[ 'tc_api_keys_bulk_failed' ] = $failed;
+                }
+            }
+        }
+
+        wp_safe_redirect( add_query_arg( $back, admin_url( 'edit.php' ) ) );
+        exit;
+        // phpcs:enable WordPress.Security.NonceVerification
+    }
+}
+
+add_action( 'admin_init', 'tickera_api_keys_early_actions' );

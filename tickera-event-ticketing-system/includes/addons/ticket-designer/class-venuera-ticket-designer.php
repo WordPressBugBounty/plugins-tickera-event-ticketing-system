@@ -451,18 +451,35 @@ class TC_Ticket_Designer {
 				$designer_template_id = (int) get_post_meta( $effective_type_id, 'tc_designer_template_id', true );
 			}
 		}
-		if ( ! $designer_template_id ) {
-			return null;
-		}
-
 		if ( ! class_exists( '\Tickera\TC_Ticket_Designer_Template' ) || ! class_exists( '\Tickera\TC_Ticket_Designer_PDF_Generator' ) || ! class_exists( '\Tickera\TC_Ticket_Designer_Fields' ) ) {
 			return null;
 		}
 
-		$template = new \Tickera\TC_Ticket_Designer_Template( $designer_template_id );
-		if ( ! $template->get_id() ) {
-			// Assigned template was deleted — fall back to the classic engine.
-			return null;
+		if ( $designer_template_id ) {
+			$template = new \Tickera\TC_Ticket_Designer_Template( $designer_template_id );
+			if ( ! $template->get_id() ) {
+				$template = null;
+			}
+		} else {
+			$template = null;
+		}
+
+		if ( ! $template ) {
+			// No designer template: the classic engine renders the ticket type's
+			// classic template. A ticket type with neither (e.g. created in 4.0 with
+			// "None" selected, or whose template was deleted) would print an empty
+			// PDF, so it gets the default designer template instead.
+			if ( self::ticket_type_classic_template( $type_id ) ) {
+				return null;
+			}
+			$event_id = isset( $instance->details->event_id ) ? (int) $instance->details->event_id : 0;
+			if ( ! $event_id ) {
+				$event_id = (int) get_post_meta( $ticket_instance_id, 'event_id', true );
+			}
+			$template = \Tickera\TC_Ticket_Designer_Template::get_for_ticket( $event_id, $type_id );
+			if ( ! $template || ! $template->get_id() ) {
+				return null;
+			}
 		}
 
 		// Make sure TCPDF is available; if not, let the classic engine try.
@@ -513,6 +530,33 @@ class TC_Ticket_Designer {
 		// File ('F') or any non-exiting output: return a non-null value so the
 		// classic engine is skipped (the designer already produced the ticket).
 		return ( null !== $pdf && '' !== $pdf ) ? $pdf : true;
+	}
+
+	/**
+	 * The classic (legacy) template a ticket type uses, when it still exists.
+	 *
+	 * @param int $type_id Ticket type ID (or product / variation in Bridge).
+	 * @return int Template post ID, or 0.
+	 */
+	public static function ticket_type_classic_template( $type_id ) {
+		$type_id = (int) $type_id;
+		$ids     = array( $type_id );
+		if ( function_exists( 'tickera_apply_filters' ) ) {
+			$ids[] = (int) tickera_apply_filters( 'tickera_ticket_type_id', $type_id );
+		}
+		foreach ( array_unique( array_filter( $ids ) ) as $id ) {
+			$keys = array( 'ticket_template' );
+			if ( function_exists( 'tickera_apply_filters' ) ) {
+				$keys[] = (string) tickera_apply_filters( 'tickera_ticket_template_field_name', '_ticket_template', $id );
+			}
+			foreach ( array_unique( $keys ) as $key ) {
+				$classic = (int) get_post_meta( $id, $key, true );
+				if ( $classic && 'tc_templates' === get_post_type( $classic ) && 'trash' !== get_post_status( $classic ) ) {
+					return $classic;
+				}
+			}
+		}
+		return 0;
 	}
 
 	/**
@@ -1738,6 +1782,15 @@ function tickera_ticket_designer_unified_template_field_select( $field_name, $ti
 	if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) === $table ) {
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
 		$designer_rows = $wpdb->get_results( "SELECT id, name FROM {$table} WHERE status = 'active' ORDER BY name ASC" );
+
+		// A new ticket type starts with the default design rather than "None".
+		if ( ! $designer_id && ! $classic_id && ( ! $ticket_type_id || 'auto-draft' === get_post_status( $ticket_type_id ) ) ) {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name built from $wpdb->prefix.
+			$default_id = (int) $wpdb->get_var( "SELECT id FROM {$table} WHERE status = 'active' ORDER BY is_default DESC, id ASC LIMIT 1" );
+			if ( $default_id ) {
+				$selected = 'd_' . $default_id;
+			}
+		}
 	}
 
 	// Classic templates (tc_templates CPT).

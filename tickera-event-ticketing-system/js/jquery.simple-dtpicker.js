@@ -1384,10 +1384,19 @@
 
 jQuery( document ).ready( function( $ )
 {
-    $( '#event_date_time, #event_end_date_time, .tc_wrap #expiry_date, .tc_date_field' ).appendDtpicker( {
+    $( '#event_date_time, #event_end_date_time, .tc_date_field' ).not( '#expiry_date' ).appendDtpicker( {
         "inline": false,
         "minuteInterval": 15,
         "futureOnly": false,
         "todayButton": true
+    } );
+
+    // Discount code expiration: stays empty until a date is picked (empty = the code does not expire).
+    $( '.tc_wrap #expiry_date' ).appendDtpicker( {
+        "inline": false,
+        "minuteInterval": 15,
+        "futureOnly": false,
+        "todayButton": true,
+        "autodateOnStart": false
     } );
 } );

@@ -14,6 +14,11 @@ if ( ! class_exists( '\Tickera\TC_Tickets_Instances_Search' ) ) {
         var $post_type = 'tc_tickets_instances';
         var $page_name = 'tc_attendees';
         var $items_title = 'Attendees';
+        // Declared so PHP 8.2+ does not report them as dynamic properties.
+        var $filter_paid = false;
+        var $search_term = '';
+        var $raw_page = false;
+        var $page_num = 1;
 
         function __construct( $search_term = '', $page_num = '', $per_page = '', $post_parent = false, $offset = true, $meta_key = '', $meta_value = '', $post_status = 'publish', $filter_paid = false ) {
 

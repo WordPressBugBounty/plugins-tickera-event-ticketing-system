@@ -39,7 +39,7 @@ update_option( 'tickera_wizard_step', 'checkin-apps' );
                         <img src="<?php echo esc_url( $tc->plugin_url ); ?>images/scan-apps.png"/>
                     </div><!-- .tc-wiz-image-wrap -->
                     <h2>Check-in attendees using the app</h2>
-                    <p>Use a camera of your iOS or Android based device or check the tickets in on any desktop computer using Checkinera - our premium solution for checking the tickets in.<br><a href="https://tickera.com/checkinera-app/" target="_blank">More info...</a></p>
+                    <p>Check tickets in with Checkinera - our premium check-in app - on any phone, tablet or computer, with its camera or a barcode reader. Open it on checkinera.com or on your own site, or install it like an app.<br><a href="https://tickera.com/checkinera-app/" target="_blank">More info...</a></p>
                 </div><!-- .tc-aplications-half -->
                 <?php tickera_wizard_navigation(); ?>
                 <div class="tc-clear"></div>

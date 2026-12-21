@@ -86,8 +86,10 @@ if ( isset( $_POST[ 'gateway_settings' ] ) ) {
                                             <label>
                                                 <input type="checkbox" class="tc_active_gateways" name="tc[gateways][active][]" value="<?php echo esc_attr( $code ); ?>"<?php echo esc_html( $checked ); ?> />
                                                 <div class="check-image check-image-<?php echo esc_html( in_array( $code, $this->get_setting( 'gateways->active', array() ) ) ) ?>">
-                                                    <img src="<?php echo esc_url( $gateway->admin_img_url ); ?>"/>
+                                                    <img src="<?php echo esc_url( $gateway->admin_img_url ); ?>" alt=""/>
                                                 </div>
+                                                <span class="tc26-gw-name"><?php echo esc_html( isset( $plugin[ 1 ] ) && '' !== $plugin[ 1 ] ? $plugin[ 1 ] : $code ); ?></span>
+                                                <span class="tc26-gw-state" data-on="<?php echo esc_attr( $permanently_active ? __( 'Always on', 'tickera-event-ticketing-system' ) : __( 'On', 'tickera-event-ticketing-system' ) ); ?>" data-off="<?php esc_attr_e( 'Off', 'tickera-event-ticketing-system' ); ?>"></span>
                                             </label>
                                         </div><!-- image-check-wrap --><?php
                                     }

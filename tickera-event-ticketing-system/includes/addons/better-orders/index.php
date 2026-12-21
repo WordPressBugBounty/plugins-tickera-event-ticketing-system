@@ -515,6 +515,12 @@ if ( ! function_exists( '\Tickera\Addons\tickera_order_details_metabox' ) ) {
             $fields = \Tickera\TC_Orders::get_order_fields();
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin order ID is cast before loading order details for the metabox.
             $order = new \Tickera\TC_Order( isset( $_REQUEST[ 'post' ] ) ? (int) $_REQUEST[ 'post' ] : 0 );
+
+            // A new, empty order screen (e.g. opened from a link): orders are created at checkout.
+            if ( empty( $order->details->ID ) || 'auto-draft' === get_post_status( $order->details->ID ) ) {
+                echo '<p>' . esc_html__( 'Orders are created when tickets are bought. Open an existing order from the Orders list to see its details.', 'tickera-event-ticketing-system' ) . '</p>';
+                return;
+            }
         ?>
         <form name="tc_order_details" method="post">
             <input type='hidden' id='order_id' value='<?php echo esc_attr( $order->details->ID ); ?>'/>

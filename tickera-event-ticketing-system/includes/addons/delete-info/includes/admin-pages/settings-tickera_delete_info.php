@@ -26,6 +26,10 @@ if ( isset( $_POST[ 'tc_delete_selected_data_permanently' ] ) && current_user_ca
 }
 
 $tickera_plugins_and_addons = tickera_apply_filters( 'tickera_delete_info_plugins_list', array( 'tickera' => $tc->title ) );
+// Add-ons give their own names ("Tickera Mailchimp"): with a white label name, that name.
+if ( function_exists( '\Tickera\white_label_text' ) ) {
+    $tickera_plugins_and_addons = array_map( '\Tickera\white_label_text', (array) $tickera_plugins_and_addons );
+}
 
 $action_url = add_query_arg( array(
     'post_type' => 'tc_events',

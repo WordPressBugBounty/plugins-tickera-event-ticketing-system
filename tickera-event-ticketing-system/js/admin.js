@@ -1895,7 +1895,13 @@
         });
       });
 
-      if(tc_vars.check_for_cookie == ''){
+      /*
+     * ThemeTick promotion on Appearance > Themes ("Unlock 40% discount", CLAIM MY 40% OFF).
+     * Switched off. The code below stays for the next promotion: set tc_theme_promo to true.
+     */
+    var tc_theme_promo = false;
+
+    if(tc_theme_promo && tc_vars.check_for_cookie == ''){
         jQuery(".themes-php .themes").prepend("<div class='theme themetick-adv'><button type='button' class='notice-dismiss'><span class='screen-reader-text'>Dismiss this notice.</span></button>"
         +"<div class='theme-screenshot'><img src='"+tc_vars.plugin_uri+"/images/themetick-background-themes.png' /></div>"
         +"<div class='theme-text'><h3>Unlock 40% discount on Themetick Themes!</h3>"

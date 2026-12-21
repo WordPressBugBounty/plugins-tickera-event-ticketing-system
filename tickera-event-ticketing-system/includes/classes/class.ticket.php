@@ -66,6 +66,12 @@ if ( ! class_exists( '\Tickera\TC_Ticket' ) ) {
                 return false;
             }
 
+            // A ticket type switched off in the list (not published) is not for sale, also when it is
+            // still in a cart from before it was switched off.
+            if ( 'tc_tickets' == get_post_type( $ticket_type_id ) && 'publish' != get_post_status( $ticket_type_id ) ) {
+                return tickera_apply_filters( 'tickera_is_ticket_type_sales_available', false, $ticket_type_id );
+            }
+
             $is_sales_available = true;
             $metas = get_post_meta( $ticket_type_id );
 
@@ -159,6 +165,19 @@ if ( ! class_exists( '\Tickera\TC_Ticket' ) ) {
                     $ticket_type = new TC_Ticket( $ticket_type_id );
                     $event_id = $ticket_type->get_ticket_event();
                     $event_date = get_post_meta( $event_id, 'event_date_time', true );
+
+                    /**
+                     * Start time the "When the event starts" check-in rule waits for.
+                     * Add-ons can give a ticket its own start, e.g. the date of a
+                     * recurring event the ticket was bought for.
+                     *
+                     * @since 4.0.0.0
+                     * @param string   $event_date     Event start, "Y-m-d H:i".
+                     * @param int|bool $ticket_id      Ticket instance ID (false when unknown).
+                     * @param int      $ticket_type_id Ticket type ID.
+                     * @param int      $event_id       Event ID.
+                     */
+                    $event_date = tickera_apply_filters( 'tickera_ticket_checkin_event_start', $event_date, $ticket_id, $ticket_type_id, $event_id );
 
                     /*
                      * True = Event starts already

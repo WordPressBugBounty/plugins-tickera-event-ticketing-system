@@ -1,5 +1,4 @@
 <?php
-// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- Tickera use case for $meta_keys_in and  $search_filters_in, have been prepared in the previous lines.
 /**
  * Better Attendees and Tickets
  * Better attendees and tickets presentation for Tickera
@@ -40,15 +39,12 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Attendees_and_Tickets' ) ) {
             add_filter( 'bulk_actions-edit-tc_tickets_instances', array( $this, 'remove_edit_bulk_action' ) );
             add_action( 'save_post', array( $this, 'save_tickets_instances_meta' ), 10, 3 );
             add_filter( 'post_updated_messages', array( $this, 'post_updated_messages' ) );
-            add_action( 'wp_untrash_post_status', array( $this, 'untrash_post_status' ), 10, 2 );
+            add_filter( 'wp_untrash_post_status', array( $this, 'untrash_post_status' ), 10, 3 );
 
             if ( is_admin() ) {
 
                 add_filter( 'page_row_actions', array( $this, 'post_row_actions' ), 10, 2 );
                 add_action( 'pre_get_posts', array( $this, 'init_table_by_order_status' ) );
-
-                add_filter( 'posts_join', array( $this, 'extended_search_join' ) );
-                add_filter( 'posts_where', array( $this, 'extended_search_where' ) );
 
                 add_action( 'restrict_manage_posts', array( $this, 'add_events_filter' ) );
                 add_action( 'restrict_manage_posts', array( $this, 'add_order_status_filter' ) );
@@ -56,8 +52,7 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Attendees_and_Tickets' ) ) {
                 add_action( 'pre_get_posts', array( $this, 'pre_get_posts_reorder' ) );
                 add_action( 'pre_get_posts', array( $this, 'pre_get_posts_events_filter' ) );
                 add_action( 'pre_get_posts', array( $this, 'pre_get_posts_order_status_filter' ) );
-
-                add_filter( 'posts_request', array( $this, 'posts_request' ) );
+                add_action( 'pre_get_posts', array( $this, 'pre_get_posts_attendees_search' ) );
             }
 
             add_action( 'wp_ajax_search_event_filter', array( $this, 'search_event_filter' ) );
@@ -434,192 +429,111 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Attendees_and_Tickets' ) ) {
             }
         }
 
-        function posts_request( $query ) {
+        /**
+         * Resolves the attendee search by running a dedicated, self-contained query instead
+         * of patching the posts_where/posts_join/posts_request SQL that WP_Query generates.
+         * Those are global core filters that other plugins (e.g. WPML, Polylang) also hook to
+         * rewrite the query; relying on regex-matching WP's generated SQL text breaks silently
+         * whenever such a plugin runs its own callback before or after this one. Narrowing the
+         * query to a resolved post__in list instead leaves WP_Query's own filter chain alone, so
+         * it keeps working together with whatever else hooks it.
+         *
+         * @param $query
+         */
+        function pre_get_posts_attendees_search( $query ) {
 
-            global $post_type, $pagenow, $wpdb;
+            global $post_type, $pagenow;
 
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin attendee search parameters only scope extended list-table search.
-            if ( 'edit.php' == $pagenow && ( 'tc_tickets_instances' == $post_type || ( isset( $_GET[ 'post_type' ] ) && 'tc_tickets_instances' == sanitize_text_field( wp_unslash( $_GET[ 'post_type' ] ) ) ) ) && isset( $_REQUEST[ 's' ] ) && isset( $_REQUEST[ 's' ] ) && sanitize_text_field( wp_unslash( $_REQUEST[ 's' ] ) ) ) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only screen check on the Attendees list (GET), no data is changed; core list-table filters carry no nonce.
+            if ( 'edit.php' == $pagenow && ( 'tc_tickets_instances' == $post_type || ( isset( $_GET[ 'post_type' ] ) && 'tc_tickets_instances' == sanitize_text_field( wp_unslash( $_GET[ 'post_type' ] ) ) ) ) && isset( $query->query[ 'post_type' ] ) && 'tc_tickets_instances' == $query->query[ 'post_type' ] ) {
 
-                if ( tickera_apply_filters( 'tickera_tickets_instances_extensive_search', true ) ) {
+                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin attendee search term is sanitized and SQL-escaped in attendees_search_post_ids().
+                $search_term = isset( $_REQUEST[ 's' ] ) ? strtolower( sanitize_text_field( wp_unslash( $_REQUEST[ 's' ] ) ) ) : '';
 
-                    // Remove extra spaces
-                    $query = preg_replace( '/\s+/', ' ', $query );
+                if ( $search_term ) {
+                    $post_ids = $this->attendees_search_post_ids( $search_term );
 
-                    // Insert posts table alias
-                    $query = preg_replace(
-                        "/FROM " . $wpdb->posts . " LEFT/",
-                        "FROM {$wpdb->posts} as p LEFT",
-                        $query
-                    );
+                    // post__in of [0] intentionally yields no results rather than falling back to an unfiltered list.
+                    $query->set( 'post__in', $post_ids ? $post_ids : [ 0 ] );
 
-                    $query = preg_replace(
-                        "/FROM " . $wpdb->posts . " INNER/",
-                        "FROM {$wpdb->posts} as p INNER",
-                        $query
-                    );
-
-                    $query = str_replace( $wpdb->posts . '.ID,', 'p.ID,', $query );
-                    $query = str_replace( $wpdb->posts . '.ID =', 'p.ID =', $query );
-                    $query = str_replace( $wpdb->posts . '.ID FROM ' . $wpdb->posts . ' as p' , 'p.ID FROM ' . $wpdb->posts . ' as p', $query );
-                    $query = str_replace( 'GROUP BY ' . $wpdb->posts . '.ID', 'GROUP BY p.ID ', $query );
-                    $query = str_replace( 'AND ' . $wpdb->posts . '.ID IN', 'AND p.ID IN', $query );
-
-                    $query = str_replace( $wpdb->posts . '.post_parent', 'p.post_parent', $query );
-                    $query = str_replace( $wpdb->posts . '.post_date', 'p.post_date', $query );
-                    $query = str_replace( $wpdb->posts . '.*', 'p.*', $query );
-
-                } else {
-                    return $query;
+                    // Clear 's' so WP_Query doesn't additionally require its own title/content LIKE match on top of post__in.
+                    $query->set( 's', '' );
                 }
             }
-
-            return $query;
         }
 
         /**
-         * Extends Search Filter with Table Posts
-         * @param $join
-         * @return string
+         * Finds tc_tickets_instances post IDs matching a search term by querying directly,
+         * rather than through the shared posts_where/posts_join/posts_request filters.
+         * @param $search_term
+         * @return int[]
          */
-        function extended_search_join( $join ) {
-            global $post_type, $pagenow, $wpdb;
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin attendee search parameters only scope extended list-table joins.
-            if ( 'edit.php' == $pagenow && ( 'tc_tickets_instances' == $post_type || ( isset( $_GET[ 'post_type' ] ) && 'tc_tickets_instances' == sanitize_text_field( wp_unslash( $_GET[ 'post_type' ] ) ) ) ) && isset( $_REQUEST[ 's' ] ) && sanitize_text_field( wp_unslash( $_REQUEST[ 's' ] ) ) ) {
+        function attendees_search_post_ids( $search_term ) {
 
-                $join = rtrim( $join, ' ' );
+            global $wpdb;
 
-                if ( tickera_apply_filters( 'tickera_tickets_instances_extensive_search', true ) ) {
-                    $join .= ' LEFT JOIN ' . $wpdb->postmeta . ' as pm ON p.ID = pm.post_id ';
+            $meta_keys = tickera_apply_filters( 'tickera_tickets_instances_extended_search_meta_keys', [
+                'first_name',
+                'last_name',
+                'owner_email',
+                'ticket_code',
+                'tc_cart_info',
+            ] );
 
-                } else {
-                    $join .= ' LEFT JOIN ' . $wpdb->postmeta . ' as pm4 ON ' . $wpdb->posts . '.ID = ' . 'pm4.post_id ';
-                }
+            $meta_keys = array_filter( array_map( 'sanitize_key', (array) $meta_keys ) );
+            $meta_keys = $meta_keys ? $meta_keys : [ 'ticket_code' ];
+            $meta_key_placeholders = implode( ',', array_fill( 0, count( $meta_keys ), '%s' ) );
+            $like = '%' . $wpdb->esc_like( $search_term ) . '%';
+
+            if ( tickera_apply_filters( 'tickera_tickets_instances_extensive_search', true ) ) {
+
+                // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $meta_key_placeholders is a runtime-built list of %s placeholders (no data); the meta keys themselves are passed as prepare() values.
+                // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The IN() lists are built at runtime from $meta_key_placeholders (one %s per meta key); the array_merge() supplies 4 + 2 * count( $meta_keys ) values, matching every placeholder.
+                $query = $wpdb->prepare(
+                    "SELECT DISTINCT p.ID FROM {$wpdb->posts} as p
+                    WHERE p.post_type = 'tc_tickets_instances'
+                    AND (
+                        p.post_parent LIKE %s
+                        OR ( SELECT parent.post_title FROM {$wpdb->posts} as parent WHERE parent.ID = p.post_parent ) LIKE %s
+                        OR ( SELECT LOWER( GROUP_CONCAT( pm.meta_value SEPARATOR ' ' ) ) FROM {$wpdb->postmeta} as pm WHERE pm.post_id = p.ID AND pm.meta_key IN ($meta_key_placeholders) ) LIKE %s
+                        OR ( SELECT LOWER( GROUP_CONCAT( pm2.meta_value SEPARATOR ' ' ) ) FROM {$wpdb->postmeta} as pm2 WHERE pm2.post_id = p.post_parent AND pm2.meta_key IN ($meta_key_placeholders) ) LIKE %s
+                    )",
+                    array_merge( [ $like, $like ], $meta_keys, [ $like ], $meta_keys, [ $like ] )
+                );
+                // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+            } else {
+
+                $words = array_filter( explode( ' ', $search_term ), 'strlen' );
+                $word_placeholders = $words ? implode( ',', array_fill( 0, count( $words ), '%s' ) ) : '';
+                $meta_value_match = $word_placeholders
+                    ? "( pm.meta_value LIKE %s OR LOWER( pm.meta_value ) IN ($word_placeholders) )"
+                    : "pm.meta_value LIKE %s";
+
+                // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $meta_key_placeholders and $meta_value_match contain only literal SQL and runtime-built %s placeholders (no data); meta keys, the LIKE term and the words are passed as prepare() values.
+                $query = $wpdb->prepare(
+                    "SELECT DISTINCT p.ID FROM {$wpdb->posts} as p
+                    LEFT JOIN {$wpdb->postmeta} as pm ON pm.post_id = p.ID AND pm.meta_key IN ($meta_key_placeholders)
+                    WHERE p.post_type = 'tc_tickets_instances'
+                    AND (
+                        ( SELECT parent.post_title FROM {$wpdb->posts} as parent WHERE parent.ID = p.post_parent ) LIKE %s
+                        OR $meta_value_match
+                    )",
+                    array_merge( $meta_keys, [ $like, $like ], $words )
+                );
+                // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             }
 
-            return $join;
-        }
+            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $query is the return value of $wpdb->prepare() in both branches above; all values are placeholders.
+            $post_ids = array_map( 'intval', $wpdb->get_col( $query ) );
 
-        /**
-         * Extends Search Filter with Custom WHERE Clause
-         * @param $where
-         * @return string|string[]|null
-         */
-        function extended_search_where( $where ) {
+            /*
+             * Allow integrations to contribute matches from data that lives outside wp_posts/wp_postmeta
+             * (e.g. WooCommerce HPOS order tables, where the parent order has no postmeta to search).
+             */
+            $post_ids = tickera_apply_filters( 'tickera_tickets_instances_search_post_ids', $post_ids, $search_term );
 
-            global $post_type, $pagenow, $wpdb;
-
-            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin attendee search parameters only scope extended list-table conditions.
-            if ( 'edit.php' == $pagenow && ( 'tc_tickets_instances' == $post_type || ( isset( $_GET[ 'post_type' ] ) && 'tc_tickets_instances' == sanitize_text_field( wp_unslash( $_GET[ 'post_type' ] ) ) ) ) && isset( $_REQUEST[ 's' ] ) && sanitize_text_field( wp_unslash( $_REQUEST[ 's' ] ) ) ) {
-
-                // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin attendee search term is sanitized and SQL-escaped below.
-                $search_filter = isset( $_GET[ 's' ] ) ? strtolower( sanitize_text_field( wp_unslash( $_GET[ 's' ] ) ) ) : '';
-
-                $meta_keys = tickera_apply_filters( 'tickera_tickets_instances_extended_search_meta_keys', [
-                    'first_name',
-                    'last_name',
-                    'owner_email',
-                    'ticket_code',
-                    'tc_cart_info',
-                ]);
-
-                $meta_keys = array_filter( array_map( 'sanitize_key', (array) $meta_keys ) );
-                $meta_keys = $meta_keys ? $meta_keys : [ 'ticket_code' ];
-                $meta_key_placeholders = implode( ',', array_fill( 0, count( $meta_keys ), '%s' ) );
-                $meta_keys_in = call_user_func_array( [ $wpdb, 'prepare' ], array_merge( [ $meta_key_placeholders ], $meta_keys ) );
-
-                if ( tickera_apply_filters( 'tickera_tickets_instances_extensive_search', true ) ) {
-
-                    $title_search_where = $wpdb->prepare(
-                        "
-                        (p.post_parent LIKE %s)
-                        OR
-                        (SELECT p4.post_title FROM {$wpdb->posts} as p4 WHERE p4.ID=p.post_parent) LIKE %s
-                        OR
-                        (SELECT LOWER( GROUP_CONCAT(pm2.meta_value SEPARATOR ' ') ) FROM {$wpdb->postmeta} as pm2 WHERE pm2.post_id=p.ID AND pm2.meta_key IN (" . $meta_keys_in . ")) LIKE %s
-                        OR
-                        (SELECT LOWER( GROUP_CONCAT(pm3.meta_value SEPARATOR ' ') ) FROM {$wpdb->postmeta} as pm3 WHERE pm3.post_id=p.post_parent AND pm3.meta_key IN (" . $meta_keys_in . ")) LIKE %s
-                        ",
-                        '%' . $wpdb->esc_like( $search_filter ) . '%',
-                        '%' . $wpdb->esc_like( $search_filter ) . '%',
-                        '%' . $wpdb->esc_like( $search_filter ) . '%',
-                        '%' . $wpdb->esc_like( $search_filter ) . '%'
-                    );
-
-                    $where = preg_replace_callback(
-                        "/\(\s*" . $wpdb->posts . ".post_title\s+LIKE\s*(\'[^\']+\')\s*\)/",
-                        function() use ( $title_search_where ) {
-                            return $title_search_where;
-                        },
-                        $where
-                    );
-
-                    $post_excerpt_search_where = $wpdb->prepare( "(p.post_excerpt LIKE %s)", '%' . $wpdb->esc_like( $search_filter ) . '%' );
-                    $where = preg_replace_callback(
-                        "/\(\s*" . $wpdb->posts . ".post_excerpt\s+LIKE\s*(\'[^\']+\')\s*\)/",
-                        function() use ( $post_excerpt_search_where ) {
-                            return $post_excerpt_search_where;
-                        },
-                        $where
-                    );
-
-                    $post_content_search_where = $wpdb->prepare( "(p.post_content LIKE %s)", '%' . $wpdb->esc_like( $search_filter ) . '%' );
-                    $where = preg_replace_callback(
-                        "/\(\s*" . $wpdb->posts . ".post_content\s+LIKE\s*(\'[^\']+\')\s*\)/",
-                        function() use ( $post_content_search_where ) {
-                            return $post_content_search_where;
-                        },
-                        $where
-                    );
-
-                    $where = str_replace(  $wpdb->posts . '.', 'p.', $where );
-                    $where = str_replace(  $wpdb->postmeta . '.', 'pm.', $where );
-                    $where .= " AND pm.meta_key='ticket_code'";
-
-                } else {
-
-                    $search_filters = explode( ' ', $search_filter );
-                    $search_filters = array_filter( $search_filters, 'strlen' );
-                    $search_filter_placeholders = implode( ',', array_fill( 0, count( $search_filters ), '%s' ) );
-                    $search_filters_in = $search_filter_placeholders
-                        ? call_user_func_array( [ $wpdb, 'prepare' ], array_merge( [ $search_filter_placeholders ], $search_filters ) )
-                        : $wpdb->prepare( '%s', $search_filter );
-
-                    $title_search_where = $wpdb->prepare(
-                        "($wpdb->posts.post_parent LIKE %s AND pm4.meta_key = 'ticket_code') OR ((pm4.meta_value LIKE %s OR LOWER(pm4.meta_value) IN (" . $search_filters_in . ")) AND pm4.meta_key IN (" . $meta_keys_in . "))",
-                        '%' . $wpdb->esc_like( $search_filter ) . '%',
-                        '%' . $wpdb->esc_like( $search_filter ) . '%'
-                    );
-
-                    $where = preg_replace_callback(
-                        "/\(\s*" . $wpdb->posts . ".post_title\s+LIKE\s*(\'[^\']+\')\s*\)/",
-                        function() use ( $title_search_where ) {
-                            return $title_search_where;
-                        },
-                        $where
-                    );
-
-                    $post_excerpt_search_where = $wpdb->prepare( "$wpdb->posts.post_excerpt LIKE %s AND pm4.meta_key = 'ticket_code'", '%' . $wpdb->esc_like( $search_filter ) . '%' );
-                    $where = preg_replace_callback(
-                        "/\(\s*" . $wpdb->posts . ".post_excerpt\s+LIKE\s*(\'[^\']+\')\s*\)/",
-                        function() use ( $post_excerpt_search_where ) {
-                            return $post_excerpt_search_where;
-                        },
-                        $where
-                    );
-
-                    $post_content_search_where = $wpdb->prepare( "$wpdb->posts.post_content LIKE %s AND pm4.meta_key = 'ticket_code'", '%' . $wpdb->esc_like( $search_filter ) . '%' );
-                    $where = preg_replace_callback(
-                        "/\(\s*" . $wpdb->posts . ".post_content\s+LIKE\s*(\'[^\']+\')\s*\)/",
-                        function() use ( $post_content_search_where ) {
-                            return $post_content_search_where;
-                        },
-                        $where
-                    );
-                }
-            }
-
-            return $where;
+            return array_values( array_unique( array_filter( array_map( 'intval', (array) $post_ids ) ) ) );
         }
 
         /**
@@ -670,10 +584,19 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Attendees_and_Tickets' ) ) {
      * @param $post_id
      * @return string
      */
-        function untrash_post_status( $new_status, $post_id ) {
-            if ( 'tc_tickets_instances' == get_post_type( $post_id ) ) {
+        function untrash_post_status( $new_status, $post_id, $previous_status = '' ) {
+            $post_type = get_post_type( $post_id );
+
+            if ( 'tc_tickets_instances' == $post_type ) {
                 return 'publish';
             }
+
+            // A restored order gets its status back (paid, received...), not "draft": its tickets count and check in again.
+            if ( 'tc_orders' == $post_type && $previous_status && 'trash' !== $previous_status ) {
+                return $previous_status;
+            }
+
+            return $new_status;
         }
 
         /**
@@ -814,6 +737,13 @@ if ( ! function_exists( '\Tickera\Addons\tickera_attendees_check_in_details_meta
 
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin attendee post ID is cast before loading check-in details for the metabox.
         $ticket_instance = isset( $_GET[ 'post' ] ) ? new \Tickera\TC_Ticket_Instance( (int) $_GET[ 'post' ] ) : null;
+
+        // A new, empty attendee screen (e.g. opened from a link): nothing to list yet.
+        if ( ! $ticket_instance || empty( $ticket_instance->details ) || empty( $ticket_instance->details->ticket_type_id ) ) {
+            echo '<p>' . esc_html__( 'Check-ins are listed here once the attendee has a ticket. Attendees are created with their orders.', 'tickera-event-ticketing-system' ) . '</p>';
+            return;
+        }
+
         $ticket_type = new \Tickera\TC_Ticket( $ticket_instance->details->ticket_type_id );
         $ticket_event_id = $ticket_type->get_ticket_event( $ticket_instance->details->ticket_type_id );
         $ticket_checkins = $ticket_instance->get_ticket_checkins();

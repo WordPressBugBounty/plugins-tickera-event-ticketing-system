@@ -20,7 +20,7 @@ if ( ! function_exists( 'tickera_installation_wizard' ) ) {
             }
 
             ob_start();
-            wp_enqueue_style( 'tc-open-sans-font', 'http://fonts.googleapis.com/css?family=Open+Sans:300,700', array(), $tc->version );
+            wp_enqueue_style( 'tc-open-sans-font', 'https://fonts.googleapis.com/css?family=Open+Sans:300,700', array(), $tc->version );
             wp_enqueue_style( 'tc-installation-wizard', $tc->plugin_url . 'css/installation-wizard.css', array(), $tc->version );
             wp_enqueue_style( 'tc-chosen-installation-wizard', $tc->plugin_url . 'css/chosen.min.css', array(), $tc->version );
 
@@ -30,6 +30,20 @@ if ( ! function_exists( 'tickera_installation_wizard' ) ) {
                 'ajaxUrl' => tickera_apply_filters( 'tickera_ajaxurl', admin_url( 'admin-ajax.php', ( is_ssl() ? 'https' : 'http' ) ) ),
                 'ajaxNonce' => wp_create_nonce( 'tc_ajax_nonce' ),
             ) );
+
+            /*
+             * The wizard renders on 'current_screen', before 'admin_enqueue_scripts',
+             * where core normally swaps the deprecated (WP 6.4) print_emoji_styles and
+             * wp_admin_bar_header callbacks for enqueued styles. The header below fires
+             * admin_print_styles/admin_head directly, so do that swap here.
+             */
+            if ( function_exists( 'wp_enqueue_emoji_styles' ) ) {
+                wp_enqueue_emoji_styles();
+            }
+
+            if ( function_exists( 'wp_enqueue_admin_bar_header_styles' ) ) {
+                wp_enqueue_admin_bar_header_styles();
+            }
 
             tickera_setup_wizard_header();
             tickera_setup_wizard_content();

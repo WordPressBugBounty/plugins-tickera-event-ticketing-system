@@ -6,7 +6,7 @@
  * Description: Sell tickets and manage event registration on your site - PDF tickets, QR/Barcode check-in, and seamless ticket sales for WordPress.
  * Author: Tickera.com
  * Author URI: https://tickera.com/
- * Version: 3.6.0.9
+ * Version: 4.0.0.0
  * Text Domain: tickera-event-ticketing-system
  * Domain Path: /languages/
  * License: GPLv2 or later
@@ -18,9 +18,18 @@ if ( !defined( 'ABSPATH' ) ) {
     exit;
 }
 // Exit if accessed directly
+/*
+ * Tickera core has the hooks the Recurring Events add-on needs (ticket instance
+ * created, per-date ticket counts, check-in allowed). The add-on checks this.
+ */
+if ( !defined( 'TICKERA_OCCURRENCE_HOOKS' ) ) {
+    define( 'TICKERA_OCCURRENCE_HOOKS', 1 );
+}
+// White label: the chosen name instead of "Tickera" everywhere (TICKET_PLUGIN_TITLE).
+require_once __DIR__ . '/includes/white-label.php';
 if ( !class_exists( '\\Tickera\\TC' ) ) {
     class TC {
-        var $version = '3.6.0.9';
+        var $version = '4.0.0.0';
 
         var $title = 'Tickera';
 
@@ -176,6 +185,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
             add_action( 'template_redirect', array($this, 'load_cart_scripts') );
             add_action( 'template_redirect', array($this, 'non_visible_post_types_404') );
             add_action( 'template_redirect', array($this, 'maybe_cancel_order') );
+            // The cart form posts to the cart page and is handled on wp_loaded. The admin_post hooks are kept for older forms, such as theme template overrides.
             add_action( 'admin_post_tickera_cart', array($this, 'update_cart') );
             add_action( 'admin_post_nopriv_tickera_cart', array($this, 'update_cart') );
             add_action( 'wp_loaded', array($this, 'update_cart') );
@@ -886,11 +896,13 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                                 <?php 
                 if ( !isset( $tickera_general_settings['show_discount_field'] ) || isset( $tickera_general_settings['show_discount_field'] ) && 'yes' == $tickera_general_settings['show_discount_field'] ) {
                     ?>
-                                    <span class="total_item_title"><?php 
+                                    <div>
+                                        <span class="total_item_title"><?php 
                     esc_html_e( 'DISCOUNT: ', 'tickera-event-ticketing-system' );
                     ?></span><span class="total_item_amount"><?php 
                     echo esc_html( apply_filters( 'tickera_cart_currency_and_format', tickera_apply_filters( 'tickera_cart_discount', 0 ) ) );
                     ?></span>
+                                    </div>
                                 <?php 
                 }
                 ?>
@@ -1817,7 +1829,8 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
             }
             $staff_role = get_role( 'staff' );
             if ( $staff_role == null ) {
-                add_role( 'staff', 'Staff' );
+                // Keep the new role so its capabilities are added on this same request.
+                $staff_role = add_role( 'staff', 'Staff' );
             }
             foreach ( $this->staff_capabilities() as $cap => $value ) {
                 if ( $value == 1 ) {
@@ -1977,7 +1990,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
         }
 
         function is_tc_debug_enabled() {
-            return ( defined( 'TC_DEBUG' ) ? true : false );
+            return ( defined( 'TC_DEBUG' ) && TC_DEBUG ? true : false );
         }
 
         /**
@@ -2089,8 +2102,10 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                 'edit_published_tc_orders'               => 1,
                 'read'                                   => 1,
             );
+            // The role can be missing (removed/renamed by a role editor plugin, or roles not loaded yet).
             $role = get_role( 'administrator' );
-            return tickera_apply_filters( 'tickera_admin_capabilities', array_merge( $capabilities, (array) $role->capabilities ) );
+            $role_capabilities = ( $role ? (array) $role->capabilities : array() );
+            return tickera_apply_filters( 'tickera_admin_capabilities', array_merge( $capabilities, $role_capabilities ) );
         }
 
         function staff_capabilities() {
@@ -2166,8 +2181,10 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                 'edit_posts'                             => 1,
                 'read'                                   => 1,
             );
+            // The role can be missing (removed/renamed by a role editor plugin, or roles not loaded yet).
             $role = get_role( 'staff' );
-            return tickera_apply_filters( 'tickera_staff_capabilities', array_merge( $capabilities, (array) $role->capabilities ) );
+            $role_capabilities = ( $role ? (array) $role->capabilities : array() );
+            return tickera_apply_filters( 'tickera_staff_capabilities', array_merge( $capabilities, $role_capabilities ) );
         }
 
         /**
@@ -2437,7 +2454,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                 $owner_data = [];
                 $session = $this->session->get();
                 $session['cart_info']['coupon_code'] = ( isset( $session['tc_discount_code'] ) ? sanitize_text_field( $session['tc_discount_code'] ) : '' );
-                $session['cart_info']['total'] = (float) $session['discounted_total'];
+                $session['cart_info']['total'] = ( isset( $session['discounted_total'] ) ? (float) $session['discounted_total'] : 0 );
                 $session['cart_info']['currency'] = $this->get_cart_currency();
                 foreach ( $post_data as $field => $value ) {
                     if ( preg_match( '/buyer_data_/', $field ) ) {
@@ -3068,11 +3085,11 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
             $tickera_cart_errors .= '<ul>';
             if ( in_array( $cart_action, ['proceed_to_checkout', 'update_cart'] ) ) {
                 $qty_count_per_event = [];
-                $ticket_cart_ids = ( isset( $_POST['ticket_cart_id'] ) ? map_deep( wp_unslash( $_POST['ticket_cart_id'] ), 'absint' ) : [] );
-                $ticket_cart_quantities = ( isset( $_POST['ticket_quantity'] ) ? map_deep( wp_unslash( $_POST['ticket_quantity'] ), 'absint' ) : [] );
+                $ticket_cart_ids = ( isset( $_POST['ticket_cart_id'] ) ? (array) map_deep( wp_unslash( $_POST['ticket_cart_id'] ), 'absint' ) : [] );
+                $ticket_cart_quantities = ( isset( $_POST['ticket_quantity'] ) ? (array) map_deep( wp_unslash( $_POST['ticket_quantity'] ), 'absint' ) : [] );
                 // Restructure POST data for tickets_cart_ids
                 foreach ( $ticket_cart_ids as $key => $ticket_type_id ) {
-                    $updated_cart_contents[(int) $ticket_type_id] = (int) $ticket_cart_quantities[$key];
+                    $updated_cart_contents[(int) $ticket_type_id] = ( isset( $ticket_cart_quantities[$key] ) ? (int) $ticket_cart_quantities[$key] : 0 );
                 }
                 foreach ( $updated_cart_contents as $ticket_type_id => $qty_count ) {
                     $ticket = new TC_Ticket($ticket_type_id);
@@ -3094,7 +3111,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                         $tickera_cart_errors .= sprintf( 
                             /* translators: %s: Ticket type name */
                             __( '"%s" tickets are sold out', 'tickera-event-ticketing-system' ),
-                            $ticket->details->post_title
+                            ( isset( $ticket->details->post_title ) ? $ticket->details->post_title : '#' . $ticket_type_id )
                          );
                         $tickera_cart_errors .= '</li>';
                         $tickera_cart_tickets_error_codes[$ticket_type_id]['errors'][] = 105;
@@ -3128,6 +3145,8 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                              */
                             $quantity_left = $ticket->get_tickets_quantity_left();
                         }
+                        // Oversold stock or a used-up event limit goes negative, which update_cart_cookie() would turn positive.
+                        $quantity_left = max( 0, (int) $quantity_left );
                         if ( $quantity_left >= $qty_count ) {
                             $cart[$ticket_type_id] = (int) $qty_count;
                             /**
@@ -3222,6 +3241,12 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                  * @var string $session_discount_code pass to param to calculate discounted_total correctly.
                  */
                 $session_discount_code = ( isset( $session['tc_discount_code'] ) ? sanitize_text_field( $session['tc_discount_code'] ) : '' );
+                // The buyer emptied the discount code field: the code no longer applies to the cart.
+                // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Cart form, same as the rest of this handler.
+                if ( $session_discount_code && isset( $_POST['coupon_code'] ) && '' === trim( sanitize_text_field( wp_unslash( $_POST['coupon_code'] ) ) ) ) {
+                    $tickera_discount->unset_discount();
+                    $session_discount_code = '';
+                }
                 $tickera_discount->discounted_cart_total( false, $session_discount_code );
                 if ( empty( $cart ) ) {
                     $this->remove_order_session_data( false );
@@ -3235,42 +3260,23 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
              * Additional validation when proceeding to checkout.
              * Make sure all default fields have been filled in.
              */
-            if ( 'proceed_to_checkout' == $cart_action && isset( $_POST['tc_cart_required'] ) ) {
+            if ( 'proceed_to_checkout' == $cart_action ) {
                 // Array of required field names
-                $required_fields = array_map( 'sanitize_text_field', wp_unslash( $_POST['tc_cart_required'] ) );
+                $required_fields = ( isset( $_POST['tc_cart_required'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['tc_cart_required'] ) ) : [] );
                 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Sanitized within tickera_sanitize_array().
                 $post_data = tickera_sanitize_array( wp_unslash( $_POST ), false, true );
                 $post_data = ( $post_data ? $post_data : [] );
-                foreach ( $post_data as $key => $value ) {
-                    if ( $key !== 'tc_cart_required' ) {
-                        if ( in_array( $key, $required_fields ) ) {
-                            if ( !is_array( $value ) ) {
-                                if ( trim( $value ) == '' ) {
-                                    $required_fields_error_count++;
-                                }
-                            } else {
-                                foreach ( $post_data[$key] as $val ) {
-                                    if ( !is_array( $val ) ) {
-                                        if ( trim( $val ) == '' ) {
-                                            $required_fields_error_count++;
-                                        }
-                                    } else {
-                                        foreach ( $val as $val_str ) {
-                                            if ( trim( $val_str ) == '' ) {
-                                                $required_fields_error_count++;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                // Loop through the required list, not the submitted data, so a field left out of the request counts as empty.
+                foreach ( $required_fields as $required_field ) {
+                    if ( !isset( $post_data[$required_field] ) || $this->is_cart_field_value_empty( $post_data[$required_field] ) ) {
+                        $required_fields_error_count++;
                     }
                 }
                 if ( $required_fields_error_count > 0 ) {
                     $tickera_cart_errors .= '<li>' . esc_html__( 'All fields marked with * are required.', 'tickera-event-ticketing-system' ) . '</li>';
                 }
                 tickera_do_action( 'tickera_cart_before_error_pass_check', $tickera_cart_error_number, $tickera_cart_errors );
-                if ( $tickera_cart_error_number == 0 && $required_fields_error_count == 0 ) {
+                if ( $tickera_cart_error_number == 0 && $required_fields_error_count == 0 && array_filter( $cart ) ) {
                     $this->save_cart_post_data();
                     tickera_do_action( 'tickera_cart_passed_successfully' );
                     // Redirect to payment page
@@ -3279,15 +3285,40 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                     }
                 }
             }
+            $tickera_cart_errors .= '</ul>';
             $cart_errors = ( isset( $session['tc_cart_errors'] ) ? $session['tc_cart_errors'] : '' );
             $cart_errors .= $tickera_cart_errors;
-            if ( !in_array( $cart_errors, ['<ul>', '', null] ) ) {
+            if ( !in_array( $cart_errors, ['<ul></ul>', '', null] ) ) {
                 $this->session->set( 'tc_cart_errors', $cart_errors );
             }
             // Redirect to cart page
-            if ( in_array( $cart_action, ['empty_cart', 'apply_coupon', 'update_cart'] ) || $tickera_cart_error_number || $required_fields_error_count ) {
+            if ( in_array( $cart_action, ['empty_cart', 'apply_coupon', 'update_cart'] ) || $tickera_cart_error_number || $required_fields_error_count || !array_filter( $cart ) ) {
                 tickera_redirect( $this->get_cart_slug( true ) );
             }
+        }
+
+        /**
+         * Check whether a submitted cart field is empty.
+         * Array values (e.g. owner fields) count as empty if any nested value is empty.
+         * Cart fields are at most two levels deep, so anything deeper is treated as invalid.
+         *
+         * @param mixed $value
+         * @param int $depth
+         * @return bool
+         */
+        private function is_cart_field_value_empty( $value, $depth = 0 ) {
+            if ( !is_array( $value ) ) {
+                return '' === trim( (string) $value );
+            }
+            if ( $depth >= 2 ) {
+                return true;
+            }
+            foreach ( $value as $nested_value ) {
+                if ( $this->is_cart_field_value_empty( $nested_value, $depth + 1 ) ) {
+                    return true;
+                }
+            }
+            return empty( $value );
         }
 
         /**
@@ -4131,6 +4162,37 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
             }
             $fraud = $this->check_for_total_paid_fraud( $payment_info['total'], $cart_total );
             $user_id = get_current_user_id();
+            /**
+             * Last chance for an add-on to block this order before any of its data is
+             * written to the database - e.g. Tickera Seating Charts rejecting an order
+             * whose cart holds a seat another order already claimed. Nothing has been
+             * inserted yet at this point, so a rejection here needs no rollback.
+             *
+             * A hooked callback returns a non-empty, translated error string to block the
+             * order (shown to the customer the same way the two checks above this one
+             * are), or returns $error_message unchanged (false) to allow it through.
+             *
+             * Note: for gateways that charge the customer before calling create_order()
+             * (most do, passing $paid = true), this still runs after that charge - it can
+             * prevent a duplicate seat from being recorded, but not the charge itself.
+             *
+             * @since 3.6.0.10
+             *
+             * @param string|false $error_message Defaults to false (no error).
+             * @param array        $cart_info      Buyer/attendee data for this order, including each ticket's submitted owner fields (e.g. seat_id_post_meta, chart_id_post_meta).
+             * @param string       $order_id       The not-yet-created order's title/ID.
+             */
+            $blocking_error = tickera_apply_filters(
+                'tickera_before_order_created_error',
+                false,
+                $cart_info,
+                $order_id
+            );
+            if ( $blocking_error ) {
+                $this->session->set( 'tc_gateway_error', $blocking_error );
+                $this->remove_order_session_data();
+                tickera_redirect( $tc->get_payment_slug( true ), true );
+            }
             // Insert post type
             $status = ( $paid ? ( $fraud ? 'order_fraud' : 'order_paid' ) : 'order_received' );
             $order = array();
@@ -4243,6 +4305,26 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                     $ticket_type = new TC_Ticket($ticket_type_id);
                     $event_id = $ticket_type->get_ticket_event( $ticket_type_id );
                     update_post_meta( $owner_record_id, 'event_id', (int) $event_id );
+                    /**
+                     * Fires after a ticket instance (attendee ticket) is created for an order.
+                     * Add-ons use it to store extra data on the ticket, e.g. the event date
+                     * (occurrence) a recurring-event ticket was bought for.
+                     *
+                     * @since 4.0.0.0
+                     * @param int   $owner_record_id Ticket instance ID.
+                     * @param int   $ticket_type_id  Ticket type ID.
+                     * @param int   $event_id        Event ID.
+                     * @param int   $post_id         Order post ID.
+                     * @param array $cart_info       Cart info of the order.
+                     */
+                    tickera_do_action(
+                        'tickera_ticket_instance_created',
+                        (int) $owner_record_id,
+                        (int) $ticket_type_id,
+                        (int) $event_id,
+                        (int) $post_id,
+                        $cart_info
+                    );
                     $owner_record_num++;
                 }
             }
@@ -5041,6 +5123,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                     'view'               => __( 'View attendee', 'tickera-event-ticketing-system' ),
                 ),
                 'public'             => false,
+                'show_in_admin_bar'  => false,
                 'show_ui'            => true,
                 'show_in_menu'       => 'edit.php?post_type=tc_events',
                 'has_archive'        => false,
@@ -5069,24 +5152,27 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                 'supports'           => ['title'],
             ) ) );
             register_post_type( 'tc_orders', tickera_apply_filters( 'tickera_orders_post_type_args', array(
-                'labels'          => array(
+                'labels'            => array(
                     'name'          => __( 'Orders', 'tickera-event-ticketing-system' ),
                     'singular_name' => __( 'Order', 'tickera-event-ticketing-system' ),
+                    'add_new_item'  => __( 'New Order', 'tickera-event-ticketing-system' ),
+                    'edit_item'     => __( 'Order details', 'tickera-event-ticketing-system' ),
                     'edit'          => __( 'Edit', 'tickera-event-ticketing-system' ),
                     'view_item'     => __( 'View order', 'tickera-event-ticketing-system' ),
                     'search_items'  => __( 'Search orders', 'tickera-event-ticketing-system' ),
                     'not_found'     => __( 'No orders found', 'tickera-event-ticketing-system' ),
                 ),
-                'public'          => false,
-                'show_ui'         => true,
-                'has_archive'     => false,
-                'hierarchical'    => false,
-                'rewrite'         => false,
-                'query_var'       => false,
-                'supports'        => ['title'],
-                'capability_type' => 'tc_orders',
-                'map_meta_cap'    => true,
-                'capabilities'    => array(
+                'public'            => false,
+                'show_in_admin_bar' => false,
+                'show_ui'           => true,
+                'has_archive'       => false,
+                'hierarchical'      => false,
+                'rewrite'           => false,
+                'query_var'         => false,
+                'supports'          => ['title'],
+                'capability_type'   => 'tc_orders',
+                'map_meta_cap'      => true,
+                'capabilities'      => array(
                     'edit_post'              => 'edit_tc_order',
                     'read_post'              => 'read_tc_order',
                     'delete_post'            => 'delete_tc_order',
@@ -5103,7 +5189,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                     'edit_private_posts'     => 'edit_private_tc_orders',
                     'edit_published_posts'   => 'edit_published_tc_orders',
                 ),
-                'show_in_menu'    => 'edit.php?post_type=tc_events',
+                'show_in_menu'      => 'edit.php?post_type=tc_events',
             ) ) );
             register_post_status( 'order_received', array(
                 'label'       => __( 'Received', 'tickera-event-ticketing-system' ),
@@ -5259,14 +5345,28 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                         'tc_seat_charts'
                     ];
                     if ( isset( $post_type ) && in_array( $post_type, $allowed_post_types ) || isset( $request_data['post_type'] ) && 'tc_events' == $request_data['post_type'] || isset( $request_data['page'] ) && preg_match( "/tc_/", $request_data['page'] ) ) {
-                        $bridge_url = 'https://tickera.com/addons/bridge-for-woocommerce/';
-                        $bridge_link = '<a href="' . esc_url( $bridge_url ) . '" target="_blank">' . esc_html__( 'Bridge for WooCommerce', 'tickera-event-ticketing-system' ) . '</a>';
-                        echo wp_kses_post( '<div class="notice notice-warning tc-notice-bridge is-dismissible">' . '<img src="' . esc_url( plugin_dir_url( __FILE__ ) . 'images/bridge-for-woocommerce-logo.png' ) . '" alt="' . esc_attr__( 'Bridge for WooCommerce', 'tickera-event-ticketing-system' ) . '"/>' . '<p>' . sprintf( 
-                            /* translators: 1: Bridge for WooCommerce add-on link. 2: Bridge for WooCommerce add-on link. */
-                            esc_html__( 'Unleash the power of seamless event ticketing with %1$s add-on for Tickera. Effortlessly sell event tickets alongside your products, offering a unified shopping experience. Enhance your site today by installing the %2$s and unlock the full potential of your event ticketing and e-commerce strategy.', 'tickera-event-ticketing-system' ),
-                            $bridge_link,
-                            $bridge_link
-                         ) . '</p></div>' );
+                        $bridge_url = 'https://tickera.com/addons/bridge-for-woocommerce/?utm_source=plugin&utm_medium=notice&utm_campaign=bridge';
+                        $logo = plugin_dir_url( __FILE__ ) . 'images/bridge-for-woocommerce.svg';
+                        ?>
+                        <div class="notice tc-notice-bridge tc-bridge-26 is-dismissible">
+                            <img class="tc-bridge-26-logo" src="<?php 
+                        echo esc_url( $logo );
+                        ?>" width="52" height="52" alt="">
+                            <div class="tc-bridge-26-text">
+                                <b><?php 
+                        esc_html_e( 'Sell your tickets with WooCommerce', 'tickera-event-ticketing-system' );
+                        ?></b>
+                                <span><?php 
+                        esc_html_e( 'WooCommerce is active on this site. With the Bridge for WooCommerce add-on, tickets become WooCommerce products: one cart and checkout for tickets and products, and every WooCommerce payment method.', 'tickera-event-ticketing-system' );
+                        ?></span>
+                            </div>
+                            <a class="tc-bridge-26-btn" href="<?php 
+                        echo esc_url( $bridge_url );
+                        ?>" target="_blank" rel="noopener"><?php 
+                        esc_html_e( 'Get Bridge for WooCommerce', 'tickera-event-ticketing-system' );
+                        ?></a>
+                        </div>
+                        <?php 
                     }
                 }
             }
@@ -5542,6 +5642,7 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
                 return;
             }
             if ( !defined( 'DONOTCACHEPAGE' ) ) {
+                // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- Standard constant read by page caching plugins (WP Super Cache, W3TC, WP Rocket, etc.); must keep this exact name.
                 define( 'DONOTCACHEPAGE', true );
             }
             nocache_headers();

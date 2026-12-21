@@ -79,7 +79,7 @@ if ( ! class_exists( '\Tickera\Ticket\Element\tc_ticket_barcode_element_core' ) 
                 <option value="IMB" <?php selected( $barcode_type, 'IMB', true ); ?>><?php esc_html_e( 'IMB', 'tickera-event-ticketing-system' ); ?></option>
                 <?php tickera_do_action( 'tickera_ticket_barcode_element_after_types_options', $barcode_type ); ?>
             </select>
-            <span class="description"><?php echo wp_kses_post( __( 'Following Barcode types are supported by the iOS check-in app: EAN-13, UPCA, C93, C128 </br><hr><strong>IMPORTANT:</strong> EAN-13 barcode type supports numeric characters only!</br>If you intend on using this barcode type, you must utilize <strong><a href="https://tickera.com/addons/serial-ticket-codes/">Serial Ticket Codes</a></strong> add-on and set ticket codes with maximum of 12 characters, without prefix and suffix.</br>For more information, please read <strong><a href="https://tickera.com/tickera-documentation/barcode-reader/">documentation</a></strong> on Barcode Reader add-on and always test ticket scanning prior going live with ticket sales.<hr>', 'tickera-event-ticketing-system' ) ); ?></span>
+            <span class="description"><?php echo wp_kses_post( __( 'Following Barcode types are supported by the camera of the Checkinera check-in app: EAN-13, UPCA, C93, C128 </br><hr><strong>IMPORTANT:</strong> EAN-13 barcode type supports numeric characters only!</br>If you intend on using this barcode type, you must utilize <strong><a href="https://tickera.com/addons/serial-ticket-codes/">Serial Ticket Codes</a></strong> add-on and set ticket codes with maximum of 12 characters, without prefix and suffix.</br>For more information, please read <strong><a href="https://tickera.com/tickera-documentation/barcode-reader/">documentation</a></strong> on Barcode Reader add-on and always test ticket scanning prior going live with ticket sales.<hr>', 'tickera-event-ticketing-system' ) ); ?></span>
             <?php
         }
 
@@ -232,4 +232,4 @@ if ( ! class_exists( '\Tickera\Ticket\Element\tc_ticket_barcode_element_core' ) 
     }
 
     \Tickera\tickera_register_template_element( 'Tickera\Ticket\Element\tc_ticket_barcode_element_core', __( 'Barcode', 'tickera-event-ticketing-system' ) );
-}
+}

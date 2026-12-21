@@ -101,25 +101,62 @@ class TC_Ticket_Designer_Admin {
 			->using_system_instruction( $system )
 			->using_temperature( 0.2 );
 
-		if ( method_exists( $builder, 'using_max_tokens' ) ) {
+		/*
+		 * WP core's builder forwards snake_case calls through __call() to the PHP AI
+		 * Client SDK's camelCase methods, so method_exists() on the wrapper is always
+		 * false. is_callable() alone is not enough either: __call() makes every name
+		 * callable, and calling one the SDK lacks stores a sticky error that makes
+		 * generate_text() fail. Check the SDK builder class for the real method.
+		 */
+		$builder_supports = static function ( $builder, $method ) {
+			if ( method_exists( $builder, $method ) ) {
+				return true;
+			}
+
+			$sdk_builder_class = 'WordPress\\AiClient\\Builders\\PromptBuilder';
+			if ( ! is_callable( array( $builder, $method ) ) || ! class_exists( $sdk_builder_class ) ) {
+				return false;
+			}
+
+			$sdk_method = lcfirst( str_replace( ' ', '', ucwords( str_replace( '_', ' ', $method ) ) ) );
+			return method_exists( $sdk_builder_class, $sdk_method );
+		};
+
+		if ( $builder_supports( $builder, 'using_max_tokens' ) ) {
 			$builder = $builder->using_max_tokens( 8000 );
 		}
-		if ( method_exists( $builder, 'using_model_preference' ) ) {
+		if ( $builder_supports( $builder, 'using_model_preference' ) ) {
 			// Ordered preference: the AI Client uses the FIRST one that the
 			// site's configured providers actually offer, else falls back to any
 			// compatible model. DeepSeek V4 first (Pro for best quality, Flash as
 			// the faster/cheaper fallback), then the other flagships, then the
 			// legacy DeepSeek models as a last resort.
-			$builder = $builder->using_model_preference(
+			$default_model_preference = array(
 				'deepseek-v4-pro',
 				'deepseek-v4-flash',
 				'claude-sonnet-4-6',
 				'gpt-5.4',
 				'gemini-3.1-pro-preview',
-				'deepseek-chat'
+				'deepseek-chat',
 			);
+
+			// Lets site owners shorten, reorder, or drop entries (e.g. a connected
+			// provider's free tier has no quota for one of these models) without
+			// editing this file. using_model_preference() is variadic and validates
+			// each entry itself, throwing on an empty list or a bad entry type —
+			// WP core's builder wrapper catches that and turns it into a WP_Error,
+			// but that safety net only covers the call itself; a non-array filter
+			// return would throw on the spread operator below before ever reaching
+			// it, so guard that case here and fall back to the default list.
+			$model_preference = apply_filters( 'tickera_ticket_designer_ai_model_preference', $default_model_preference );
+
+			if ( ! is_array( $model_preference ) || empty( $model_preference ) ) {
+				$model_preference = $default_model_preference;
+			}
+
+			$builder = $builder->using_model_preference( ...$model_preference );
 		}
-		if ( method_exists( $builder, 'is_supported_for_text_generation' ) && ! $builder->is_supported_for_text_generation() ) {
+		if ( $builder_supports( $builder, 'is_supported_for_text_generation' ) && ! $builder->is_supported_for_text_generation() ) {
 			wp_send_json_error( array( 'message' => __( 'No AI provider is configured. Add one under Settings → Connectors (OpenAI, Anthropic, or Google).', 'tickera-event-ticketing-system' ) ), 400 );
 		}
 

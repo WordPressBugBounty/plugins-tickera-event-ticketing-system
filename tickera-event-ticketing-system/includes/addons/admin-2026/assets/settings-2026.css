@@ -1,0 +1,842 @@
+/**
+ * Tickera 2026 - Settings screen (loaded on Tickera > Settings only).
+ * Same visual language as tickera.com: ink + purple + yellow, Geist,
+ * Instrument Serif italic accents, quiet hairlines, soft lifted cards.
+ */
+body.tc26-settings {
+	--s-ink: #1A1428;
+	--s-muted: #6B7280;
+	--s-faint: #A39CB5;
+	--s-line: #ECEAF1;
+	--s-line-2: #F3F2F6;
+	--s-paper: #FAFAFA;
+	--s-brand: #6b5f89;
+	--s-brand-deep: #4A4262;
+	--s-brand-tint: #F2F0F7;
+	--s-accent: #ffdf3b;
+	--s-accent-deep: #D4B82F;
+	--s-card-shadow: 0 1px 2px rgba(26, 20, 40, .04), 0 18px 40px -28px rgba(26, 20, 40, .18);
+}
+body.tc26-settings #wpcontent { background: var(--s-paper); }
+body.tc26-settings .tc26-hidden { display: none !important; }
+
+/* ---- Page frame ---- */
+body.tc26-settings .wrap.tc_outside_wrap {
+	display: grid !important;
+	grid-template-columns: 232px minmax(0, 1fr);
+	column-gap: 40px;
+	align-items: start;
+	max-width: 1240px;
+	margin: 0 20px 0 2px;
+	padding-top: 8px;
+}
+body.tc26-settings .wrap.tc_outside_wrap > * { grid-column: 1 / -1; min-width: 0; }
+body.tc26-settings .wrap.tc_outside_wrap > .tc26-sh { grid-row: 1; }
+body.tc26-settings .wrap.tc_outside_wrap > .tc26-snav { grid-column: 1; grid-row: 2; }
+body.tc26-settings .wrap.tc_outside_wrap > .tc_wrap { grid-column: 2; grid-row: 2; margin: 0 !important; width: auto !important; float: none !important; }
+body.tc26-settings .wrap.tc_outside_wrap > .sticky-wrapper,
+body.tc26-settings .wrap.tc_outside_wrap > .nav-tab-wrapper,
+body.tc26-settings .wrap.tc_outside_wrap > .icon32 { display: none !important; }
+body.tc26-settings .tc26-notices > * { margin: 0 0 16px !important; }
+body.tc26-settings .tc26-notices:empty { display: none; }
+
+/* ---- Header ---- */
+body.tc26-settings .tc26-sh {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 24px;
+	margin: 14px 0 32px;
+	padding: 0 0 26px;
+	border-bottom: 1px solid var(--s-line);
+}
+body.tc26-settings .tc26-eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0 0 14px;
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+	color: var(--s-brand);
+}
+body.tc26-settings .tc26-eyebrow .line { width: 28px; height: 1px; background: var(--s-brand); }
+body.tc26-settings #wpbody-content .tc26-sh-title {
+	margin: 0;
+	padding: 0;
+	font-family: var(--tc-font);
+	font-size: clamp(30px, 2.6vw, 40px);
+	font-weight: 750;
+	line-height: 1.04;
+	letter-spacing: -0.035em;
+	color: var(--s-ink);
+}
+body.tc26-settings .tc26-sh-title em {
+	font-family: var(--tc-serif);
+	font-style: italic;
+	font-weight: 400;
+	letter-spacing: -0.01em;
+	padding-right: .08em;
+	background: linear-gradient(135deg, var(--s-brand) 0%, var(--s-accent-deep) 100%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+body.tc26-settings .tc26-sh-sub { max-width: 620px; margin: 12px 0 0; font-size: 15px; line-height: 1.55; color: var(--s-muted); }
+body.tc26-settings .tc26-sh-side { flex: none; }
+body.tc26-settings .tc26-sh-side .tc_options_search { margin: 0; float: none; }
+body.tc26-settings .tc26-sh-side input#tc_options_search_val {
+	width: 280px;
+	height: 40px;
+	padding: 0 14px 0 38px !important;
+	border: 1px solid var(--s-line) !important;
+	border-radius: 999px !important;
+	background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cline x1='16.5' y1='16.5' x2='21' y2='21'/%3E%3C/svg%3E") no-repeat 14px center !important;
+	font-size: 14px;
+	box-shadow: 0 1px 2px rgba(26, 20, 40, .04);
+}
+
+/* ---- Navigation ---- */
+body.tc26-settings .tc26-snav {
+	position: sticky;
+	top: 52px;
+	max-height: calc(100vh - 72px);
+	overflow-y: auto;
+	padding: 0 4px 24px 0;
+	scrollbar-width: thin;
+}
+body.tc26-settings .tc26-snav-group + .tc26-snav-group { margin-top: 22px; }
+body.tc26-settings .tc26-snav-label {
+	margin: 0 0 6px;
+	padding: 0 12px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--s-faint);
+}
+body.tc26-settings .tc26-snav ul { margin: 0; padding: 0; list-style: none; }
+body.tc26-settings .tc26-snav li { margin: 0; }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 36px;
+	margin: 1px 0;
+	padding: 0 12px;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	color: #4B4658 !important;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 1.25;
+	text-decoration: none;
+	transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+}
+body.tc26-settings .tc26-snav-ico { flex: none; display: inline-flex; width: 18px; height: 18px; color: #8C86A0; transition: color .14s ease; }
+body.tc26-settings .tc26-snav-ico svg { width: 18px; height: 18px; }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item:hover { background: rgba(26, 20, 40, .045); color: var(--s-ink) !important; }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item:hover .tc26-snav-ico { color: var(--s-ink); }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item.is-active {
+	background: #fff;
+	border-color: var(--s-line);
+	color: var(--s-ink) !important;
+	font-weight: 650;
+	box-shadow: 0 1px 2px rgba(26, 20, 40, .05), 0 4px 12px -6px rgba(26, 20, 40, .12);
+}
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item.is-active .tc26-snav-ico { color: var(--s-brand); }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .4); }
+
+/* ---- Sections (cards) ---- */
+body.tc26-settings .tc26-scontent #poststuff { padding: 0; min-width: 0; }
+body.tc26-settings .tc26-scontent .postbox {
+	margin: 0 0 24px;
+	border: 1px solid var(--s-line);
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: var(--s-card-shadow);
+	overflow: visible;
+}
+body.tc26-settings .tc26-scontent .postbox > h3,
+body.tc26-settings .tc26-scontent .postbox > .hndle,
+body.tc26-settings .tc26-scontent .postbox > .postbox-header {
+	display: flex !important;
+	flex-direction: row !important;
+	align-items: center !important;
+	justify-content: flex-start !important;
+	gap: 10px;
+	margin: 0 !important;
+	padding: 22px 28px 18px !important;
+	border-bottom: 1px solid var(--s-line-2) !important;
+	background: none !important;
+	text-align: left !important;
+	cursor: default;
+}
+body.tc26-settings .tc26-scontent .postbox > h3,
+body.tc26-settings .tc26-scontent .postbox > h3 span,
+body.tc26-settings .tc26-scontent .postbox > .hndle,
+body.tc26-settings .tc26-scontent .postbox > .hndle span {
+	font-family: var(--tc-font) !important;
+	font-size: 17px !important;
+	font-weight: 700 !important;
+	letter-spacing: -0.015em !important;
+	line-height: 1.3 !important;
+	color: var(--s-ink) !important;
+}
+body.tc26-settings .tc26-scontent .postbox > .inside { margin: 0 !important; padding: 4px 28px 10px !important; }
+body.tc26-settings .tc26-scontent .postbox > .inside > p.description:first-child,
+body.tc26-settings .tc26-scontent .postbox > .inside > .description:first-child { margin: 14px 0 4px; font-size: 14px; color: var(--s-muted); font-style: normal; }
+
+/* Rows: label + help on the left, control on the right. Each row lays itself out
+   (grid), so on/off rows can give the text the width and park the switch at the end. */
+body.tc26-settings .tc26-scontent .postbox .form-table { display: block; width: 100%; margin: 0; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody { display: block; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr {
+	display: grid;
+	grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+	column-gap: 40px;
+	align-items: start;
+	padding: 20px 0;
+	border-top: 1px solid var(--s-line-2);
+}
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:first-child { border-top: 0; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > th,
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > td {
+	display: block;
+	width: auto !important;
+	padding: 0 !important;
+	margin: 0;
+	border: 0;
+	vertical-align: top;
+}
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > th {
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: var(--s-ink);
+}
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > th label { font-weight: 600; color: var(--s-ink); }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > td { font-size: 14px; color: var(--s-ink); min-width: 0; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> td > .tc26-switch) { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> td > .tc26-switch) > td > .tc26-switch { margin: 0; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> td > .tc26-switch) > th .tc26-help { max-width: 640px; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(.wp-editor-wrap) { grid-template-columns: minmax(0, 1fr); row-gap: 12px; }
+body.tc26-settings .tc26-scontent .tc26-help {
+	margin: 5px 0 0;
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.5;
+	color: var(--s-muted);
+}
+body.tc26-settings .tc26-scontent td .tc26-help { margin-top: 8px; }
+body.tc26-settings .tc26-scontent .form-table td .description,
+body.tc26-settings .tc26-scontent .form-table td p.description {
+	margin: 8px 0 0;
+	font-size: 13px;
+	font-style: normal;
+	line-height: 1.5;
+	color: var(--s-muted);
+}
+body.tc26-settings .tc26-scontent .form-table td > .tc26-switch { margin-top: -1px; }
+body.tc26-settings .tc26-scontent .form-table td :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], input[type="number"], select:not([multiple]), textarea) {
+	border-color: var(--s-line);
+	border-radius: 10px;
+	box-shadow: 0 1px 0 rgba(26, 20, 40, .02);
+}
+body.tc26-settings .tc26-scontent .form-table td :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], select:not([multiple])) { height: 40px; width: 100%; max-width: 100%; }
+body.tc26-settings .tc26-scontent .form-table td input[type="number"] { height: 40px; max-width: 160px; }
+body.tc26-settings .tc26-scontent .form-table td .chosen-container { max-width: 100%; }
+body.tc26-settings .tc26-scontent .form-table td .wp-editor-wrap { max-width: 100%; }
+
+body.tc26-settings .tc26-scontent .wp-editor-container { border: 1px solid var(--s-line); border-radius: 12px; overflow: hidden; }
+body.tc26-settings .tc26-scontent .wp-editor-tabs .wp-switch-editor { border-radius: 8px 8px 0 0; }
+
+/* ---- Save bar ----
+   Clean: just the save button, quietly at the end of the page.
+   Unsaved changes: a dark floating bar (like the site's dark CTA blocks) with
+   the yellow accent: "Unsaved changes · Discard · Save". */
+body.tc26-settings .tc26-savebar {
+	position: sticky;
+	bottom: 18px;
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	margin: 4px 0 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 16px;
+	background: transparent;
+	transition: background-color .2s ease, padding .2s ease, box-shadow .2s ease;
+}
+body.tc26-settings .tc26-savebar-state,
+body.tc26-settings .tc26-savebar-discard { display: none; }
+body.tc26-settings .wrap.tc_outside_wrap .tc_wrap .tc26-savebar p.submit {
+	position: static !important;
+	display: flex;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: none !important;
+}
+body.tc26-settings .tc26-savebar p.submit :is(input, button)[type="submit"] {
+	height: 44px;
+	padding: 0 22px !important;
+	border: 0 !important;
+	border-radius: 12px !important;
+	background: var(--s-ink) !important;
+	color: #fff !important;
+	font-family: var(--tc-font) !important;
+	font-size: 14px !important;
+	font-weight: 650 !important;
+	letter-spacing: -0.005em;
+	box-shadow: 0 8px 20px -10px rgba(26, 20, 40, .5) !important;
+	text-shadow: none !important;
+	cursor: pointer;
+	transition: background-color .15s ease, transform .15s ease, color .15s ease;
+}
+body.tc26-settings .tc26-savebar p.submit :is(input, button)[type="submit"]:hover { background: #000 !important; transform: translateY(-1px); }
+body.tc26-settings .tc26-savebar p.submit :is(input, button)[type="submit"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .5) !important; }
+
+body.tc26-settings .tc26-savebar.is-dirty {
+	padding: 8px 8px 8px 20px;
+	background: var(--s-ink);
+	box-shadow: 0 24px 50px -18px rgba(26, 20, 40, .55);
+	animation: tc26-bar-in .22s cubic-bezier(.16, 1, .3, 1);
+}
+@keyframes tc26-bar-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+body.tc26-settings .tc26-savebar.is-dirty .tc26-savebar-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin-right: auto;
+	font-size: 14px;
+	font-weight: 600;
+	color: #fff;
+}
+body.tc26-settings .tc26-savebar.is-dirty .tc26-savebar-state::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--s-accent);
+	box-shadow: 0 0 0 4px rgba(255, 223, 59, .18);
+}
+body.tc26-settings .tc26-savebar.is-dirty .tc26-savebar-discard {
+	display: inline-flex;
+	align-items: center;
+	height: 40px;
+	padding: 0 14px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: rgba(255, 255, 255, .72);
+	font: 600 14px/1 var(--tc-font);
+	cursor: pointer;
+}
+body.tc26-settings .tc26-savebar.is-dirty .tc26-savebar-discard:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+body.tc26-settings .tc26-savebar.is-dirty .tc26-savebar-discard:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(255, 223, 59, .45); }
+body.tc26-settings .tc26-savebar.is-dirty p.submit :is(input, button)[type="submit"] {
+	height: 40px;
+	background: var(--s-accent) !important;
+	color: var(--s-ink) !important;
+	box-shadow: none !important;
+}
+body.tc26-settings .tc26-savebar.is-dirty p.submit :is(input, button)[type="submit"]:hover { background: #FFE970 !important; }
+@media (prefers-reduced-motion: reduce) { body.tc26-settings .tc26-savebar.is-dirty { animation: none; } }
+
+/* Buttons inside cards: quieter secondary, ink primary. */
+body.tc26-settings .tc26-scontent .postbox .button:not(.button-primary):not(.wp-switch-editor):not(.insert-media) {
+	border-radius: 10px;
+}
+
+/* ---- E-mail: list + editor ---- */
+body.tc26-settings .tc26-md-grid {
+	display: grid;
+	grid-template-columns: 270px minmax(0, 1fr);
+	gap: 24px;
+	align-items: start;
+}
+body.tc26-settings .tc26-md-side { position: sticky; top: 52px; z-index: 20; }
+body.tc26-settings .tc26-md-toggle { display: none; }
+body.tc26-settings .tc26-md-list {
+	padding: 10px;
+	border: 1px solid var(--s-line);
+	border-radius: 18px;
+	background: #fff;
+	box-shadow: var(--s-card-shadow);
+}
+body.tc26-settings .tc26-md-label {
+	margin: 12px 10px 6px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--s-faint);
+}
+body.tc26-settings .tc26-md-label:first-child { margin-top: 6px; }
+body.tc26-settings .tc26-md-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 40px;
+	margin: 1px 0;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 10px;
+	background: transparent;
+	color: #4B4658;
+	font: 500 14px/1.3 var(--tc-font);
+	text-align: left;
+	cursor: pointer;
+	transition: background-color .14s ease, color .14s ease;
+}
+body.tc26-settings .tc26-md-item:hover { background: rgba(26, 20, 40, .045); color: var(--s-ink); }
+body.tc26-settings .tc26-md-item.is-active { background: var(--s-brand-tint); color: var(--s-ink); font-weight: 650; }
+body.tc26-settings .tc26-md-item:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .4); }
+body.tc26-settings .tc26-md-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.tc26-settings .tc26-md-state { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--s-faint); }
+body.tc26-settings .tc26-md-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+body.tc26-settings .tc26-md-state:empty { display: none; }
+body.tc26-settings .tc26-md-state.on { color: #059669; }
+body.tc26-settings .tc26-md-state.off { color: #A39CB5; }
+body.tc26-settings .tc26-md-pane { min-width: 0; }
+body.tc26-settings .tc26-md-pane > .postbox[hidden] { display: none !important; }
+body.tc26-settings .tc26-md-pane > .postbox { margin-bottom: 0; }
+
+/* ---- Responsive ---- */
+@media (max-width: 960px) {
+	body.tc26-settings .wrap.tc_outside_wrap { grid-template-columns: minmax(0, 1fr); margin-right: 10px; }
+	body.tc26-settings .wrap.tc_outside_wrap > .tc26-snav,
+	body.tc26-settings .wrap.tc_outside_wrap > .tc_wrap { grid-column: 1; grid-row: auto; }
+	body.tc26-settings .tc26-snav { position: relative; top: auto; max-height: none; overflow: visible; margin: 0 0 20px; padding: 0; z-index: 40; }
+	body.tc26-settings .tc26-snav-toggle { display: flex; }
+	body.tc26-settings .tc26-snav-menu {
+		display: none;
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: calc(100% + 6px);
+		max-height: min(70vh, 560px);
+		overflow-y: auto;
+		padding: 12px 8px;
+		border: 1px solid var(--s-line);
+		border-radius: 16px;
+		background: #fff;
+		box-shadow: 0 24px 48px -20px rgba(26, 20, 40, .3);
+	}
+	body.tc26-settings .tc26-snav.is-open .tc26-snav-menu { display: block; }
+	body.tc26-settings .tc26-sh { flex-direction: column; align-items: stretch; }
+	body.tc26-settings .tc26-sh-side input#tc_options_search_val { width: 100%; }
+}
+@media (max-width: 782px) {
+	body.tc26-settings .tc26-scontent .postbox > .inside { padding: 4px 18px 8px !important; }
+	body.tc26-settings .tc26-scontent .postbox > h3,
+	body.tc26-settings .tc26-scontent .postbox > .hndle { padding: 18px 18px 14px !important; }
+	body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr { grid-template-columns: minmax(0, 1fr); row-gap: 10px; padding: 16px 0; }
+	body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> td > .tc26-switch) { grid-template-columns: minmax(0, 1fr) auto; }
+	body.tc26-settings .tc26-savebar { bottom: 8px; }
+}
+
+body.tc26-settings .tc26-snav { scrollbar-width: none; }
+body.tc26-settings .tc26-snav::-webkit-scrollbar { display: none; }
+body.tc26-settings .tc26-scontent .form-table td :is(input[type="text"], input[type="email"], input[type="url"], input[type="password"], select:not([multiple])) { max-width: 420px; }
+body.tc26-settings .tc26-scontent .form-table td .chosen-container { width: 100% !important; max-width: 420px; }
+body.tc26-settings .tc26-scontent .tc26-help strong { color: var(--s-ink); font-weight: 600; }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item { min-height: 34px; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > :is(th, td) { border: 0 !important; background: none !important; }
+/* Header rows made of two <th> (Delete Info): title + warning. */
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> th + th) > th:first-child { font-size: 16px; font-weight: 700; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> th + th) > th + th {
+	align-self: center;
+	justify-self: start;
+	padding: 8px 12px !important;
+	border-radius: 10px;
+	background: rgba(239, 68, 68, .08) !important;
+	color: #B91C1C;
+	font-size: 13px;
+	font-weight: 600;
+}
+/* Other plugins' notices: their floating title label sits in the flow. */
+body.tc26-settings .tc26-notices .fs-notice label.fs-plugin-title { position: static; display: block; margin: 0 0 4px; padding: 0; background: none; color: var(--s-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; box-shadow: none; }
+
+/* Section switcher button (small screens only). */
+body.tc26-settings .tc26-snav-toggle {
+	display: none;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	height: 46px;
+	padding: 0 14px;
+	border: 1px solid var(--s-line);
+	border-radius: 12px;
+	background: #fff;
+	color: var(--s-ink);
+	font: 650 15px/1 var(--tc-font);
+	text-align: left;
+	cursor: pointer;
+	box-shadow: 0 1px 2px rgba(26, 20, 40, .05);
+}
+body.tc26-settings .tc26-snav-toggle .tc26-snav-ico { color: var(--s-brand); }
+body.tc26-settings .tc26-snav-toggle .tc26-snav-txt { flex: 1 1 auto; }
+body.tc26-settings .tc26-snav-chev {
+	width: 16px;
+	height: 16px;
+	background: no-repeat center / 16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+	transition: transform .15s ease;
+}
+body.tc26-settings .tc26-snav.is-open .tc26-snav-chev { transform: rotate(180deg); }
+body.tc26-settings .tc26-snav-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .4); }
+
+/* E-mail list: two columns only when there is room for both. */
+body.tc26-settings .tc26-md { container-type: inline-size; container-name: tc26md; }
+@container tc26md (max-width: 720px) {
+	body.tc26-settings .tc26-md-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+	body.tc26-settings .tc26-md-side { position: relative; top: auto; }
+	body.tc26-settings .tc26-md-toggle {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		width: 100%;
+		height: 46px;
+		padding: 0 14px;
+		border: 1px solid var(--s-line);
+		border-radius: 12px;
+		background: #fff;
+		color: var(--s-ink);
+		font: 650 14px/1 var(--tc-font);
+		text-align: left;
+		cursor: pointer;
+		box-shadow: 0 1px 2px rgba(26, 20, 40, .05);
+	}
+	body.tc26-settings .tc26-md-toggle:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .4); }
+	body.tc26-settings .tc26-md-side.is-open .tc26-snav-chev { transform: rotate(180deg); }
+	body.tc26-settings .tc26-md-list {
+		display: none;
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: calc(100% + 6px);
+		max-height: min(70vh, 520px);
+		overflow-y: auto;
+		box-shadow: 0 24px 48px -20px rgba(26, 20, 40, .3);
+	}
+	body.tc26-settings .tc26-md-side.is-open .tc26-md-list { display: block; }
+}
+@media (max-width: 960px) {
+	body.tc26-settings .tc26-snav .tc26-snav-toggle { display: flex; }
+}
+@media (max-width: 960px) {
+	body.tc26-settings .tc26-snav-menu { columns: 2 240px; column-gap: 12px; }
+	body.tc26-settings .tc26-snav-group { break-inside: avoid; padding-bottom: 14px; }
+	body.tc26-settings .tc26-snav-group + .tc26-snav-group { margin-top: 0; }
+}
+body.tc26-settings .tc26-md-side.is-open,
+body.tc26-settings .tc26-snav.is-open { z-index: 45; }
+
+/* API keys on small screens: each key is a compact card instead of a squeezed table row. */
+@media (max-width: 782px) {
+	body.tc26-settings .tc-api-keys .tablenav { display: flex; flex-wrap: wrap; gap: 10px; height: auto; padding: 18px 18px 8px; }
+	body.tc26-settings .tc-api-keys .tablenav .actions,
+	body.tc26-settings .tc-api-keys .tablenav form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; float: none; margin: 0; }
+	body.tc26-settings .tc-api-keys .tablenav .search-box,
+	body.tc26-settings .tc-api-keys .tablenav input[type="search"],
+	body.tc26-settings .tc-api-keys .tablenav input[type="text"] { flex: 1 1 160px; min-width: 0; margin: 0; }
+	body.tc26-settings .tc-api-keys table.widefat { display: block; border: 0; box-shadow: none; }
+	body.tc26-settings .tc-api-keys table.widefat thead,
+	body.tc26-settings .tc-api-keys table.widefat tfoot { display: none; }
+	body.tc26-settings .tc-api-keys table.widefat tbody { display: block; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr {
+		display: grid;
+		grid-template-columns: 24px minmax(0, 1fr) auto;
+		gap: 6px 12px;
+		align-items: center;
+		padding: 14px 18px;
+		border-top: 1px solid var(--s-line-2);
+	}
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > * { display: block !important; width: auto !important; padding: 0 !important; margin: 0; border: 0 !important; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > *::before { content: none !important; display: none !important; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(1) { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(2) { display: none !important; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(3) { grid-column: 2; grid-row: 1; font-weight: 600; color: var(--s-ink); }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(4) { grid-column: 2; grid-row: 2; color: var(--s-muted); font-size: 13px; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(5) { grid-column: 2; grid-row: 3; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(6) { grid-column: 3; grid-row: 1 / span 3; align-self: center; }
+	body.tc26-settings .tc-api-keys table.widefat tbody tr > :nth-child(6) a.tc26-act { display: block; margin: 2px 0; text-align: right; }
+	body.tc26-settings .tc-api-keys .tablenav.bottom { padding: 12px 18px; }
+}
+
+/* Notes that span a whole row (a <td> on its own, e.g. "get your keys here"). */
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr:has(> td:only-child) { grid-template-columns: minmax(0, 1fr); }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr > td:only-child { color: var(--s-muted); font-size: 13.5px; }
+/* Big text areas (lists of codes, messages) use the full control column. */
+body.tc26-settings .tc26-scontent .form-table td textarea { width: 100%; max-width: 560px; min-height: 120px; padding: 10px 12px; line-height: 1.5; }
+body.tc26-settings .tc26-scontent .form-table td textarea[name*="code" i] { font-family: var(--tc-mono); font-size: 13px; }
+/* Multi-select (chosen) looks like the other fields. */
+body.tc26-settings .tc26-scontent .chosen-container-multi .chosen-choices {
+	min-height: 40px;
+	padding: 4px 8px;
+	border: 1px solid var(--s-line) !important;
+	border-radius: 10px;
+	background: #fff !important;
+	box-shadow: none !important;
+}
+body.tc26-settings .tc26-scontent .chosen-container-multi .chosen-choices li.search-field input[type="text"] { height: 30px; margin: 0; font-family: var(--tc-font); font-size: 14px; color: var(--s-muted); }
+body.tc26-settings .tc26-scontent .chosen-container-multi .chosen-choices li.search-choice {
+	margin: 3px 4px 3px 0;
+	padding: 5px 24px 5px 10px;
+	border: 0;
+	border-radius: 999px;
+	background: var(--s-brand-tint);
+	color: var(--s-brand-deep);
+	font-size: 13px;
+	font-weight: 600;
+	box-shadow: none;
+}
+body.tc26-settings .tc26-scontent .chosen-container-active .chosen-choices { border-color: var(--s-brand) !important; box-shadow: 0 0 0 3px rgba(157, 143, 190, .28) !important; }
+body.tc26-settings .tc26-scontent .chosen-container .chosen-drop { border-color: var(--s-line); border-radius: 0 0 10px 10px; box-shadow: 0 16px 32px -16px rgba(26, 20, 40, .25); }
+body.tc26-settings .tc26-scontent .form-table td select.tc26-switch-src { display: none !important; }
+body.tc26-settings .form-table td select.tc26-switch-src + .chosen-container { display: none !important; }
+/* Clean form: the save button simply ends the page. It only floats once there is something to save. */
+body.tc26-settings .tc26-savebar:not(.is-dirty) { position: relative; bottom: auto; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr.tc26-empty-row { display: none !important; }
+/* Card titles with a subtitle (h3 > span.description). */
+body.tc26-settings .tc26-scontent .postbox > h3:has(> .description) { flex-direction: column !important; align-items: flex-start !important; gap: 4px; }
+body.tc26-settings .tc26-scontent .postbox > h3 > .description {
+	font-family: var(--tc-font) !important;
+	font-size: 13.5px !important;
+	font-weight: 400 !important;
+	letter-spacing: 0 !important;
+	color: var(--s-muted) !important;
+	font-style: normal;
+}
+/* System info rows: label (with help) | value. */
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr.tc26-info-row > td:first-child { font-weight: 600; color: var(--s-ink); width: auto !important; }
+body.tc26-settings .tc26-scontent .postbox .form-table > tbody > tr.tc26-info-row > td:last-child { font-family: var(--tc-mono); font-size: 13px; word-break: break-word; }
+body.tc26-settings .tc26-scontent .form-table td .tc26-switch-src { display: none !important; }
+body.tc26-settings .tc26-scontent .form-table td.tc26-checks { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; }
+body.tc26-settings .tc26-scontent .form-table td.tc26-checks > br { display: none; }
+body.tc26-settings .tc26-scontent .form-table td.tc26-checks > label { margin: 0 !important; padding: 6px 0; }
+/* Links that follow a field ("Test newsletter submission") go on their own line. */
+body.tc26-settings .tc26-scontent .form-table td > :is(input, select) + a:not(.button) { display: inline-block; margin: 8px 0 0; font-size: 13px; }
+body.tc26-settings .tc26-scontent .form-table td > :is(input, select) + a:not(.button)::before { content: ""; display: block; }
+/* WordPress colour picker as a swatch button. */
+body.tc26-settings .tc26-scontent .wp-picker-container .wp-color-result.button {
+	height: 38px;
+	min-height: 38px;
+	margin: 0;
+	padding: 0 0 0 38px;
+	border: 1px solid var(--s-line) !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	overflow: hidden;
+}
+body.tc26-settings .tc26-scontent .wp-picker-container .wp-color-result-text {
+	height: 36px;
+	padding: 0 14px;
+	border: 0;
+	border-left: 1px solid var(--s-line);
+	border-radius: 0;
+	background: #fff;
+	color: var(--s-ink);
+	font: 600 13px/36px var(--tc-font);
+}
+body.tc26-settings .tc26-scontent .wp-picker-container .wp-color-result.button:hover .wp-color-result-text { background: var(--s-paper); }
+body.tc26-settings .tc26-scontent .wp-picker-container .wp-picker-input-wrap input { height: 38px; width: 110px; font-family: var(--tc-mono); }
+body.tc26-settings .tc26-scontent .form-table td fieldset.tc26-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 0; padding: 0; border: 0; }
+body.tc26-settings .tc26-scontent .form-table td fieldset.tc26-checks > label { margin: 0 !important; padding: 6px 0; }
+body.tc26-settings .tc26-scontent .form-table td fieldset.tc26-checks > br { display: none; }
+/* Nav focus: no WordPress blue ring on click; keyboard focus gets an inset ring
+   (an outer ring would be clipped by the scrolling nav). */
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item:focus { outline: none; box-shadow: none; }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item.is-active:focus { box-shadow: 0 1px 2px rgba(26, 20, 40, .05), 0 4px 12px -6px rgba(26, 20, 40, .12); }
+body.tc26-settings #wpbody-content .tc26-snav a.tc26-snav-item:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--s-brand) !important; }
+body.tc26-settings .tc26-snav { padding-left: 3px; margin-left: -3px; }
+body.tc26-settings .tc26-md-item:focus:not(:focus-visible),
+body.tc26-settings .tc26-snav-toggle:focus:not(:focus-visible),
+body.tc26-settings .tc26-md-toggle:focus:not(:focus-visible) { box-shadow: none; outline: none; }
+body.tc26-settings .tc26-md-item:focus-visible { box-shadow: inset 0 0 0 2px var(--s-brand); }
+
+/* ---- API Access ---- */
+body.tc26-settings .tc-api-actions { max-height: none !important; overflow: visible !important; }
+body.tc26-settings .tc26-api-connect { padding: 0; }
+body.tc26-settings .tc26-api-conn { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; }
+body.tc26-settings .tc26-api-conn-txt { min-width: 0; }
+body.tc26-settings #wpbody-content .tc26-api-conn-title { margin: 0 0 12px; padding: 0; background: none !important; border: 0 !important; font: 700 17px/1.3 var(--tc-font); letter-spacing: -0.015em; color: var(--s-ink); }
+body.tc26-settings .tc26-api-conn-url { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+body.tc26-settings .tc26-api-conn-label { font-size: 14px; font-weight: 600; color: var(--s-ink); }
+body.tc26-settings .tc26-api-conn .tc26-copy code { font-family: var(--tc-mono); font-size: 13px; padding: 7px 10px; }
+body.tc26-settings .tc26-api-conn .tc26-copy span { width: 34px; }
+body.tc26-settings .tc26-api-conn .tc26-help { margin-top: 10px; }
+body.tc26-settings .tc26-api-conn #add_new_api_key {
+	flex: none;
+	height: 42px;
+	padding: 0 18px !important;
+	border: 0 !important;
+	border-radius: 12px !important;
+	background: var(--s-ink) !important;
+	color: #fff !important;
+	font: 650 14px/1 var(--tc-font) !important;
+	box-shadow: none !important;
+	cursor: pointer;
+}
+body.tc26-settings .tc26-api-conn #add_new_api_key:hover { background: #000 !important; }
+body.tc26-settings .tc26-muted { color: var(--s-faint); }
+
+/* Add / edit key form (opens above the list) */
+body.tc26-settings .tc-api-form .tc-api-form-actions { display: flex; align-items: center; gap: 12px; padding: 4px 0 20px; }
+body.tc26-settings .tc-api-form .tc-api-form-actions #add_new_api_key,
+body.tc26-settings .tc-api-form .tc-api-form-actions input[type="submit"] {
+	height: 42px; padding: 0 18px !important; border: 0 !important; border-radius: 12px !important;
+	background: var(--s-ink) !important; color: #fff !important; font: 650 14px/1 var(--tc-font) !important; box-shadow: none !important;
+}
+body.tc26-settings #wpbody-content .tc-api-form .tc-api-form-actions a#cancel_add_edit { color: var(--s-muted) !important; font-weight: 600; text-decoration: none; padding: 10px 12px; border-radius: 10px; }
+body.tc26-settings #wpbody-content .tc-api-form .tc-api-form-actions a#cancel_add_edit:hover { background: var(--s-line-2); color: var(--s-ink) !important; }
+
+/* Keys list card */
+body.tc26-settings .tc-api-keys .postbox { overflow: hidden; }
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; height: auto; margin: 0; padding: 22px 28px 16px; }
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child h3 { flex: 1 0 100%; margin: 0 !important; font: 700 17px/1.3 var(--tc-font) !important; letter-spacing: -0.015em; }
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child .actions { flex: 1 1 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; float: none; margin: 0; padding: 0; }
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child form { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0; }
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child form.search-form input[type="text"] { width: 240px; max-width: 100%; }
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child .search-box,
+body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child p.search-box { display: flex; gap: 8px; margin: 0 0 0 auto; float: none; }
+body.tc26-settings .tc-api-keys table.widefat { border: 0; border-top: 1px solid var(--s-line-2); border-radius: 0; box-shadow: none; }
+body.tc26-settings .tc-api-keys table.widefat thead th,
+body.tc26-settings .tc-api-keys table.widefat thead td { padding-left: 14px; }
+body.tc26-settings .tc-api-keys table.widefat tbody tr:last-child > * { border-bottom: 0; }
+/* Pagination under the list */
+body.tc26-settings .tc-api-keys .tc26-pager { display: flex; justify-content: flex-end; height: auto; margin: -8px 0 24px; padding: 0; }
+body.tc26-settings .tc-api-keys .tc26-pager .tablenav-pages { float: none; display: flex; align-items: center; gap: 12px; margin: 0; }
+body.tc26-settings .tc-api-keys .tc26-pager .tablenav-pages .tablenav-pages { margin: 0; }
+body.tc26-settings .tc-api-keys .tc26-pager .displaying-num { font-size: 13px; color: var(--s-muted); }
+body.tc26-settings .tc-api-keys .tc26-pager .pagination-links { display: inline-flex; align-items: center; gap: 4px; }
+body.tc26-settings .tc-api-keys .tc26-pager .pagination-links > a,
+body.tc26-settings .tc-api-keys .tc26-pager .pagination-links > span:not(.paging-input) {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 8px; box-sizing: border-box;
+	border: 1px solid var(--s-line); border-radius: 10px; background: #fff; color: var(--s-ink) !important; font-size: 14px; text-decoration: none;
+}
+body.tc26-settings .tc-api-keys .tc26-pager .pagination-links > a.disabled,
+body.tc26-settings .tc-api-keys .tc26-pager .pagination-links > a:not([href]) { opacity: .4; pointer-events: none; }
+body.tc26-settings .tc-api-keys .tc26-pager .pagination-links > a[href]:hover { background: var(--s-paper); border-color: var(--s-faint); }
+body.tc26-settings .tc-api-keys .tc26-pager .paging-input { padding: 0 8px; font-size: 13px; color: var(--s-muted); }
+@media (max-width: 782px) {
+	body.tc26-settings .tc26-api-conn { flex-direction: column; align-items: stretch; padding: 18px; }
+	body.tc26-settings .tc-api-keys table.widefat td.tc26-empty-cell { display: none !important; }
+	body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child { padding: 18px 18px 12px; }
+	body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child form.search-form { width: 100%; }
+	body.tc26-settings .tc-api-keys .postbox > .tablenav:first-child form.search-form input[type="text"] { flex: 1 1 auto; width: auto; min-width: 0; }
+}
+
+/* ---- Payment gateways: cards instead of the logo strip ----
+   Same checkbox inputs and classes (image-check-wrap / active-gateway), only the look changes. */
+body.tc26-settings #tc_gateways .form-table,
+body.tc26-settings #tc_gateways .form-table > tbody,
+body.tc26-settings #tc_gateways .form-table > tbody > tr { display: block !important; padding: 0 !important; border: 0 !important; }
+body.tc26-settings #tc_gateways .form-table > tbody > tr > td {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 12px;
+	padding: 18px 0 8px !important;
+}
+body.tc26-settings #tc_gateways .image-check-wrap {
+	position: relative;
+	float: none;
+	width: auto;
+	height: auto;
+	margin: 0;
+	border: 1px solid var(--s-line);
+	border-radius: 14px;
+	background: #fff;
+	cursor: pointer;
+	transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+body.tc26-settings #tc_gateways .image-check-wrap:hover { border-color: #CFC9DD; }
+body.tc26-settings #tc_gateways .image-check-wrap:focus { outline: none; }
+body.tc26-settings #tc_gateways .image-check-wrap:focus-visible { box-shadow: 0 0 0 3px rgba(157, 143, 190, .35); }
+body.tc26-settings #tc_gateways .image-check-wrap label {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 22px 12px 14px;
+	box-sizing: border-box;
+	cursor: pointer;
+}
+body.tc26-settings #tc_gateways .image-check-wrap label::before { display: none; }
+body.tc26-settings #tc_gateways .check-image {
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	width: 120px;
+	height: 46px;
+	overflow: hidden;
+	text-align: center;
+}
+/* The images are sprites (logo, then greyed and hover states): show the logo at the top. */
+body.tc26-settings #tc_gateways .check-image img,
+body.tc26-settings #tc_gateways .image-check-wrap:focus .check-image img,
+body.tc26-settings #tc_gateways .image-check-wrap.active-gateway:focus .check-image img {
+	width: 120px;
+	max-width: none;
+	height: auto;
+	margin: 0 !important;
+	filter: grayscale(1);
+	opacity: .5;
+	transition: filter .15s ease, opacity .15s ease;
+}
+body.tc26-settings #tc_gateways .check-image.is-plain { align-items: center; }
+body.tc26-settings #tc_gateways .check-image.is-plain img { width: auto; max-width: 120px; max-height: 46px; }
+body.tc26-settings #tc_gateways .image-check-wrap:hover .check-image img,
+body.tc26-settings #tc_gateways .image-check-wrap.active-gateway .check-image img { filter: none; opacity: 1; }
+body.tc26-settings #tc_gateways .tc26-gw-name {
+	font-size: 12.5px;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: center;
+	color: var(--s-muted);
+}
+body.tc26-settings #tc_gateways .active-gateway .tc26-gw-name { color: var(--s-ink); }
+body.tc26-settings #tc_gateways .tc26-gw-state {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 20px;
+	padding: 0 8px;
+	border-radius: 10px;
+	background: var(--s-line-2);
+	font-size: 11px;
+	font-weight: 650;
+	color: var(--s-muted);
+}
+body.tc26-settings #tc_gateways .tc26-gw-state::after { content: attr(data-off); }
+body.tc26-settings #tc_gateways .active-gateway .tc26-gw-state { background: #E7F5EF; color: #12805C; }
+body.tc26-settings #tc_gateways .active-gateway .tc26-gw-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #12805C; }
+body.tc26-settings #tc_gateways .active-gateway .tc26-gw-state::after { content: attr(data-on); }
+body.tc26-settings #tc_gateways .image-check-wrap.active-gateway {
+	border-color: var(--tc-brand, #6b5f89);
+	box-shadow: 0 0 0 1px var(--tc-brand, #6b5f89) inset;
+	background: #FCFBFE;
+}
+body.tc26-settings #tc_gateways .image-check-wrap.auto { cursor: default; pointer-events: none; }
+body.tc26-settings #tc_gateways a.tc_link {
+	display: inline-flex;
+	margin: 6px 0 4px;
+	padding: 0;
+	border: 0;
+	background: none;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--tc-brand, #6b5f89);
+	text-decoration: none;
+	text-transform: none;
+	letter-spacing: 0;
+}
+body.tc26-settings #tc_gateways a.tc_link::after { content: " \2192"; }

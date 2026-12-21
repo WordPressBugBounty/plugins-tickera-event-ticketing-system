@@ -1,7 +1,8 @@
 /**
  * Tickera Frontend 2026 — single-event style presets.
  *
- * Scoped to body.tc-front-2026.tc-style-{minimal|bold|dark}. Themes only
+ * Scoped to body.tc-front-2026.tc-style-{minimal|bold|dark|ocean|sunset|midnight|editorial}
+ * (dark-card presets also carry .tc-tone-dark). Themes only
  * Tickera's own front-end elements (event date/location widgets, the tickets
  * table and the add-to-cart button) so it blends with the active theme and never
  * touches theme-owned markup (post title, content typography, header/footer).
@@ -74,6 +75,98 @@ body.tc-front-2026.tc-style-dark {
 	--tcf-accent: var(--tcf-brand-glow);
 	--tcf-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 14px 34px -12px rgba(0, 0, 0, .55);
 }
+/* Ocean: light, calm blue. */
+body.tc-front-2026.tc-style-ocean {
+	--tcf-brand: #2563eb;
+	--tcf-brand-glow: #60a5fa;
+	--tcf-brand-deep: #1d4ed8;
+	--tcf-ink: #0f172a;
+	--tcf-muted: #64748b;
+	--tcf-surface: #ffffff;
+	--tcf-surface-2: #f1f5fb;
+	--tcf-hairline: #e2e8f0;
+	--tcf-head-bg: #eef3fb;
+	--tcf-head-fg: #1e3a8a;
+	--tcf-btn-bg: #2563eb;
+	--tcf-btn-bg-hover: #1d4ed8;
+	--tcf-btn-fg: #ffffff;
+	--tcf-btn-shadow: 0 1px 2px rgba(37, 99, 235, .3);
+	--tcf-btn-shadow-hover: 0 6px 16px rgba(37, 99, 235, .3);
+	--tcf-accent: #2563eb;
+	--tcf-radius: 12px;
+	--tcf-radius-sm: 8px;
+	--tcf-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 10px 30px -14px rgba(30, 58, 138, .2);
+}
+/* Sunset: warm coral gradients. */
+body.tc-front-2026.tc-style-sunset {
+	--tcf-brand: #e0573e;
+	--tcf-brand-glow: #f59e5b;
+	--tcf-brand-deep: #b83f2a;
+	--tcf-ink: #2a1a17;
+	--tcf-muted: #7c6660;
+	--tcf-surface: #ffffff;
+	--tcf-surface-2: #fff5f0;
+	--tcf-hairline: #f3e2da;
+	--tcf-head-bg: linear-gradient(120deg, #e0573e 0%, #f59e5b 100%);
+	--tcf-head-fg: #ffffff;
+	--tcf-btn-bg: linear-gradient(120deg, #e0573e 0%, #f08a4b 100%);
+	--tcf-btn-bg-hover: linear-gradient(120deg, #c8462f 0%, #e0573e 100%);
+	--tcf-btn-fg: #ffffff;
+	--tcf-btn-shadow: 0 2px 6px rgba(224, 87, 62, .3);
+	--tcf-btn-shadow-hover: 0 8px 20px rgba(224, 87, 62, .35);
+	--tcf-accent: #e0573e;
+	--tcf-radius: 18px;
+	--tcf-radius-sm: 11px;
+	--tcf-shadow: 0 1px 2px rgba(42, 26, 23, .05), 0 12px 32px -14px rgba(224, 87, 62, .28);
+}
+/* Midnight: deep navy cards, cyan accents. */
+body.tc-front-2026.tc-style-midnight {
+	--tcf-brand: #22b8cf;
+	--tcf-brand-glow: #22d3ee;
+	--tcf-brand-deep: #0e7490;
+	--tcf-ink: #e6f1ff;
+	--tcf-muted: #93a7c3;
+	--tcf-surface: #0f1b2d;
+	--tcf-surface-2: #16253b;
+	--tcf-hairline: #23364f;
+	--tcf-head-bg: #16253b;
+	--tcf-head-fg: #e6f1ff;
+	--tcf-btn-bg: #22d3ee;
+	--tcf-btn-bg-hover: #67e8f9;
+	--tcf-btn-fg: #06202b;
+	--tcf-btn-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+	--tcf-btn-shadow-hover: 0 6px 18px rgba(34, 211, 238, .25);
+	--tcf-accent: #22d3ee;
+	--tcf-radius: 14px;
+	--tcf-radius-sm: 9px;
+	--tcf-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 14px 34px -12px rgba(2, 8, 23, .6);
+}
+/* Editorial: black and white, sharp corners, no soft shadows. */
+body.tc-front-2026.tc-style-editorial {
+	--tcf-brand: #111111;
+	--tcf-brand-glow: #444444;
+	--tcf-brand-deep: #000000;
+	--tcf-ink: #111111;
+	--tcf-muted: #6b6b6b;
+	--tcf-surface: #ffffff;
+	--tcf-surface-2: #f5f5f4;
+	--tcf-hairline: #d6d3d1;
+	--tcf-head-bg: #111111;
+	--tcf-head-fg: #ffffff;
+	--tcf-btn-bg: #111111;
+	--tcf-btn-bg-hover: #000000;
+	--tcf-btn-fg: #ffffff;
+	--tcf-btn-shadow: none;
+	--tcf-btn-shadow-hover: none;
+	--tcf-accent: #111111;
+	--tcf-radius: 2px;
+	--tcf-radius-sm: 2px;
+	--tcf-shadow: none;
+}
+body.tc-front-2026.tc-style-editorial :is(table.tickera_table, table.event_tickets.tickera, table.order-details, .tickera_buyer_info.info_section, .tc-form-ticket-fields-wrap, .tickera-payment-gateways, .tcf-confirm) { border-color: #111111 !important; }
+body.tc-front-2026.tc-style-editorial :is(.tc_event_date_title_front, .tc_event_location_title_front) { border-radius: 2px; background: transparent; border-color: #111111; }
+body.tc-front-2026.tc-style-editorial .inner-wrap:has(.tc_quantity_selector) { border-radius: 2px; border-color: #111111; }
+body.tc-front-2026.tc-style-editorial :is(input.tickera_button.minus, input.tickera_button.plus) { border-radius: 2px !important; }
 
 /* ============================================================
  * Event date / location widgets → brand pills
@@ -100,14 +193,14 @@ body.tc-front-2026 .tc_event_date_title_front i,
 body.tc-front-2026 .tc_event_location_title_front i {
 	color: var(--tcf-accent);
 }
-body.tc-front-2026.tc-style-bold .tc_event_date_title_front,
-body.tc-front-2026.tc-style-bold .tc_event_location_title_front {
-	background: rgba(107, 95, 137, .1);
-	border-color: rgba(107, 95, 137, .25);
+body.tc-front-2026:is(.tc-style-bold, .tc-style-ocean, .tc-style-sunset) .tc_event_date_title_front,
+body.tc-front-2026:is(.tc-style-bold, .tc-style-ocean, .tc-style-sunset) .tc_event_location_title_front {
+	background: color-mix(in srgb, var(--tcf-brand) 10%, transparent);
+	border-color: color-mix(in srgb, var(--tcf-brand) 25%, transparent);
 	color: var(--tcf-brand-deep);
 }
-body.tc-front-2026.tc-style-dark .tc_event_date_title_front,
-body.tc-front-2026.tc-style-dark .tc_event_location_title_front {
+body.tc-front-2026.tc-tone-dark .tc_event_date_title_front,
+body.tc-front-2026.tc-tone-dark .tc_event_location_title_front {
 	background: var(--tcf-surface-2);
 	border-color: var(--tcf-hairline);
 	color: var(--tcf-ink);
@@ -145,6 +238,7 @@ body.tc-front-2026 table.event_tickets.tickera thead th {
 
 body.tc-front-2026 table.event_tickets.tickera td {
 	padding: 16px 18px;
+	border: 0;
 	border-top: 1px solid var(--tcf-hairline);
 	vertical-align: middle;
 	color: var(--tcf-ink);
@@ -182,7 +276,8 @@ body.tc-front-2026 .add_to_cart_inline a:not(.added_to_cart),
 body.tc-front-2026 .add_to_cart_inline button,
 body.tc-front-2026 table.event_tickets.tickera .button:not(.added_to_cart),
 body.tc-front-2026 table.event_tickets.tickera input[type="submit"],
-body.tc-front-2026 table.event_tickets.tickera a.add_to_cart_button {
+body.tc-front-2026 table.event_tickets.tickera a.add_to_cart_button,
+body.tc-front-2026 table.event_tickets.tickera a.add_to_cart {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -203,7 +298,8 @@ body.tc-front-2026 table.event_tickets.tickera a.add_to_cart_button {
 body.tc-front-2026 .add_to_cart_inline a:not(.added_to_cart):hover,
 body.tc-front-2026 .add_to_cart_inline button:hover,
 body.tc-front-2026 table.event_tickets.tickera .button:not(.added_to_cart):hover,
-body.tc-front-2026 table.event_tickets.tickera a.add_to_cart_button:hover {
+body.tc-front-2026 table.event_tickets.tickera a.add_to_cart_button:hover,
+body.tc-front-2026 table.event_tickets.tickera a.add_to_cart:hover {
 	background: var(--tcf-btn-bg-hover);
 	color: var(--tcf-btn-fg);
 	transform: translateY(-1px);
@@ -481,7 +577,7 @@ body.tc-front-2026 .tickera_buyer_info select:focus,
 body.tc-front-2026 .tickera_owner_info select:focus {
 	border-color: var(--tcf-accent);
 	outline: none;
-	box-shadow: 0 0 0 3px rgba(107, 95, 137, .18);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--tcf-accent) 20%, transparent);
 }
 
 /* Quantity stepper: [ - ][ 1 ][ + ] as one compact pill. */
@@ -610,3 +706,1233 @@ body.tc-front-2026 table.order-details td {
 body.tc-front-2026 table.order-details tbody tr.alternate td {
 	background: transparent;
 }
+body.tc-front-2026 table.order-details :is(th, td) {
+	border-left: 0;
+	border-right: 0;
+	border-bottom: 0;
+}
+body.tc-front-2026 table.order-details td a {
+	color: var(--tcf-ink);
+	font-weight: 600;
+	text-decoration: none;
+}
+body.tc-front-2026 table.order-details td a:hover { color: var(--tcf-brand); text-decoration: underline; }
+body.tc-front-2026 table.order-details td a[href*="download_ticket="] {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border-radius: 999px;
+	background: var(--tcf-btn-bg);
+	color: var(--tcf-btn-fg);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.2;
+	white-space: nowrap;
+	text-decoration: none;
+}
+body.tc-front-2026 table.order-details td a[href*="download_ticket="]::before {
+	content: "";
+	width: 14px;
+	height: 14px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11'/%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3Cpath d='M5 20h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.tc-front-2026 table.order-details td a[href*="download_ticket="]:hover {
+	background: var(--tcf-btn-bg-hover);
+	color: var(--tcf-btn-fg);
+	text-decoration: none;
+}
+body.tc-front-2026 table.order-details .tc-occ-ticket-date {
+	display: block;
+	margin-top: 2px;
+	color: var(--tcf-muted);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* ============================================================
+ * Admin-only notices on event pages: calm info card, not a yellow alert
+ * ============================================================ */
+body.tc-front-2026 .tc_warning_ticket_types_needed {
+	/* Block, not flex: the notice is a run of text, <strong> and <a>, and flex
+	   turned every piece into its own narrow column. Only the vertical margins
+	   are set so a block theme's constrained layout keeps centring it. */
+	display: block;
+	position: relative;
+	box-sizing: border-box;
+	margin-top: 18px;
+	margin-bottom: 18px;
+	padding: 14px 16px 14px 46px;
+	border: 1px dashed var(--tcf-hairline);
+	border-radius: var(--tcf-radius-sm);
+	background: var(--tcf-surface-2);
+	color: var(--tcf-muted);
+	font-size: 14px;
+	line-height: 1.55;
+}
+body.tc-front-2026 .tc_warning_ticket_types_needed::before {
+	content: "i";
+	position: absolute;
+	left: 16px;
+	top: 16px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--tcf-accent);
+	color: var(--tcf-surface);
+	font: 700 12px/20px Georgia, serif;
+	text-align: center;
+}
+body.tc-front-2026 .tc_warning_ticket_types_needed strong { color: var(--tcf-ink); font-weight: 600; }
+body.tc-front-2026 .tc_warning_ticket_types_needed a { color: var(--tcf-accent); }
+
+/* A tickets table with only its header row says nothing: hide it. */
+body.tc-front-2026 table.event_tickets.tickera:not(:has(tbody tr:not(:first-child))):not(:has(> tr:not(:first-child))) { display: none; }
+
+/* ============================================================
+ * Event Calendar add-on ([tc_calendar], FullCalendar)
+ * ============================================================ */
+body.tc-front-2026 #tc_calendar.fc {
+	--fc-border-color: var(--tcf-hairline);
+	--fc-today-bg-color: color-mix(in srgb, var(--tcf-accent) 8%, transparent);
+	--fc-neutral-bg-color: var(--tcf-surface-2);
+	--fc-page-bg-color: var(--tcf-surface);
+	--fc-event-bg-color: var(--tcf-accent);
+	--fc-event-border-color: var(--tcf-accent);
+	--fc-event-text-color: var(--tcf-surface);
+	--fc-button-bg-color: var(--tcf-surface);
+	--fc-button-border-color: var(--tcf-hairline);
+	--fc-button-text-color: var(--tcf-ink);
+	--fc-button-hover-bg-color: var(--tcf-surface-2);
+	--fc-button-hover-border-color: var(--tcf-hairline);
+	--fc-button-active-bg-color: var(--tcf-btn-bg-hover);
+	--fc-button-active-border-color: transparent;
+	margin: 18px 0 28px;
+	padding: 18px;
+	background: var(--tcf-surface);
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	box-shadow: var(--tcf-shadow);
+	color: var(--tcf-ink);
+	font-size: 14px;
+}
+body.tc-front-2026 #tc_calendar .fc-toolbar.fc-header-toolbar { margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+body.tc-front-2026 #tc_calendar .fc-toolbar-title { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; color: var(--tcf-ink); }
+body.tc-front-2026 #tc_calendar .fc-button {
+	height: 36px;
+	padding: 0 12px;
+	border-radius: var(--tcf-radius-sm);
+	box-shadow: none !important;
+	font-size: 13px;
+	font-weight: 600;
+	text-transform: capitalize;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+body.tc-front-2026 #tc_calendar .fc-button-group > .fc-button { border-radius: 0; }
+body.tc-front-2026 #tc_calendar .fc-button-group > .fc-button:first-child { border-radius: var(--tcf-radius-sm) 0 0 var(--tcf-radius-sm); }
+body.tc-front-2026 #tc_calendar .fc-button-group > .fc-button:last-child { border-radius: 0 var(--tcf-radius-sm) var(--tcf-radius-sm) 0; }
+body.tc-front-2026 #tc_calendar .fc-button-primary:not(:disabled).fc-button-active,
+body.tc-front-2026 #tc_calendar .fc-button-primary:not(:disabled):active {
+	background: var(--tcf-btn-bg);
+	color: var(--tcf-btn-fg);
+	border-color: transparent;
+}
+body.tc-front-2026 #tc_calendar .fc-button-primary:disabled { opacity: .45; }
+body.tc-front-2026 #tc_calendar .fc-button:focus-visible { outline: 2px solid var(--tcf-accent); outline-offset: 2px; }
+body.tc-front-2026 #tc_calendar .fc-scrollgrid { border-radius: var(--tcf-radius-sm); overflow: hidden; }
+body.tc-front-2026 #tc_calendar .fc-col-header-cell {
+	padding: 8px 0;
+	background: var(--tcf-surface-2);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--tcf-muted);
+}
+body.tc-front-2026 #tc_calendar .fc-col-header-cell a { color: inherit; text-decoration: none; }
+body.tc-front-2026 #tc_calendar .fc-daygrid-day { background: var(--tcf-surface); }
+body.tc-front-2026 #tc_calendar .fc-daygrid-day-number { padding: 6px 8px; font-size: 13px; font-weight: 600; color: var(--tcf-ink); text-decoration: none; }
+body.tc-front-2026 #tc_calendar .fc-day-other .fc-daygrid-day-number { color: var(--tcf-muted); opacity: .5; }
+body.tc-front-2026 #tc_calendar .fc-day-today .fc-daygrid-day-number {
+	min-width: 24px; height: 24px; margin: 4px; padding: 0 6px; box-sizing: border-box;
+	display: inline-flex; align-items: center; justify-content: center;
+	border-radius: 999px; background: var(--tcf-btn-bg); color: var(--tcf-btn-fg);
+}
+body.tc-front-2026 #tc_calendar .fc-event {
+	border-radius: 6px;
+	padding: 2px 6px;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: pointer;
+}
+body.tc-front-2026 #tc_calendar .fc-daygrid-dot-event { background: transparent; color: var(--tcf-ink); }
+body.tc-front-2026 #tc_calendar .fc-daygrid-dot-event:hover { background: var(--tcf-surface-2); }
+body.tc-front-2026 #tc_calendar .fc-list { border-radius: var(--tcf-radius-sm); }
+@media (max-width: 640px) {
+	body.tc-front-2026 #tc_calendar.fc { padding: 12px; }
+	body.tc-front-2026 #tc_calendar .fc-toolbar.fc-header-toolbar { flex-direction: column; align-items: stretch; }
+	body.tc-front-2026 #tc_calendar .fc-toolbar-chunk { display: flex; justify-content: center; }
+	body.tc-front-2026 #tc_calendar .fc-toolbar-title { font-size: 18px; text-align: center; }
+	body.tc-front-2026 #tc_calendar .fc-daygrid-day-frame { min-height: 56px; }
+}
+
+/* ============================================================
+ * Events Listing add-on ([tc_display_events])
+ * ============================================================ */
+body.tc-front-2026 .tc-event-listing-container { margin: 18px 0 28px; color: var(--tcf-ink); }
+body.tc-front-2026 .tc-event-listing-container .tclist-filters {
+	display: flex !important;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	margin: 0 0 20px;
+	padding: 16px;
+	background: var(--tcf-surface);
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	box-shadow: var(--tcf-shadow);
+}
+body.tc-front-2026 .tc-event-listing-container .tclist-filter-fields { display: flex; flex-wrap: wrap; gap: 12px; flex: 1 1 420px; margin: 0; }
+body.tc-front-2026 .tc-event-listing-container .tclist-filter-fields > div { flex: 1 1 180px; margin: 0; padding: 0; }
+body.tc-front-2026 .tc-event-listing-container .tclist-dates-range { flex: 2 1 320px !important; }
+body.tc-front-2026 .tc-event-listing-container .tclist-filters h5 {
+	margin: 0 0 6px;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--tcf-muted);
+}
+body.tc-front-2026 .tc-event-listing-container .tc-wrap-date-around { display: flex; gap: 8px; }
+body.tc-front-2026 .tc-event-listing-container .tc-date-wrap { flex: 1 1 0; margin: 0; }
+body.tc-front-2026 .tc-event-listing-container :is(.tc-event-datepicker, .ms-options-wrap > button) {
+	width: 100%;
+	height: 42px !important;
+	box-sizing: border-box;
+	padding: 0 12px !important;
+	border: 1px solid var(--tcf-hairline) !important;
+	border-radius: var(--tcf-radius-sm) !important;
+	background-color: var(--tcf-surface) !important;
+	color: var(--tcf-ink) !important;
+	font-size: 14px !important;
+	box-shadow: none !important;
+}
+body.tc-front-2026 .tc-event-listing-container .ms-options-wrap > button span { font: inherit !important; color: inherit !important; }
+body.tc-front-2026 .tc-event-listing-container .ms-options-wrap { height: auto !important; }
+body.tc-front-2026 .tc-event-listing-container .ms-options {
+	border: 1px solid var(--tcf-hairline) !important;
+	border-radius: var(--tcf-radius-sm);
+	box-shadow: var(--tcf-shadow);
+	background: var(--tcf-surface);
+}
+body.tc-front-2026 .tc-event-listing-container .tclist-filter-button { height: auto !important; margin: 0; }
+body.tc-front-2026 .tc-event-listing-container #filter_events {
+	height: 42px;
+	padding: 0 18px !important;
+	border: 0 !important;
+	border-radius: var(--tcf-radius-sm);
+	background: var(--tcf-btn-bg) !important;
+	color: var(--tcf-btn-fg) !important;
+	font-size: 14px !important;
+	font-weight: 600;
+	box-shadow: var(--tcf-btn-shadow);
+	cursor: pointer;
+}
+body.tc-front-2026 .tc-event-listing-container #filter_events:hover { background: var(--tcf-btn-bg-hover) !important; box-shadow: var(--tcf-btn-shadow-hover); }
+
+/* Event cards: a responsive grid; single-column listings become row cards. */
+body.tc-front-2026 .tc-event-listing-container .tclist-events {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 18px;
+}
+body.tc-front-2026 .tc-event-listing-container .tclist-events > .pagination { grid-column: 1 / -1; }
+body.tc-front-2026 .tc-event-listing-container .tc-single-event {
+	display: flex;
+	flex-direction: column;
+	min-width: 0 !important;
+	width: auto !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	float: none !important;
+	background: var(--tcf-surface);
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	box-shadow: var(--tcf-shadow);
+	overflow: hidden;
+	transition: transform 160ms ease, box-shadow 160ms ease;
+}
+body.tc-front-2026 .tc-event-listing-container .tc-single-event:hover { transform: translateY(-2px); }
+body.tc-front-2026 .tc-event-listing-container .tc-get-featured-image { margin: 0; aspect-ratio: 16 / 9; overflow: hidden; background: var(--tcf-surface-2); }
+body.tc-front-2026 .tc-event-listing-container .tc-get-featured-image a,
+body.tc-front-2026 .tc-event-listing-container .tc-get-featured-image img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+body.tc-front-2026 .tc-event-listing-container .tc-get-featured-image img[src*="default-image"] { object-fit: none; opacity: .5; }
+body.tc-front-2026 .tc-event-listing-container .tc-event-content-wrap { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; }
+body.tc-front-2026 .tc-event-listing-container .tc-event-content-wrap h5 { margin: 0; font-size: 18px; line-height: 1.3; font-weight: 700; letter-spacing: -0.01em; }
+body.tc-front-2026 .tc-event-listing-container .tc-event-content-wrap h5 a { color: var(--tcf-ink); text-decoration: none; }
+body.tc-front-2026 .tc-event-listing-container .tc-event-content-wrap h5 a:hover { color: var(--tcf-accent); }
+body.tc-front-2026 .tc-event-listing-container .tc-event-date-wrap { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; background: none !important; }
+body.tc-front-2026 .tc-event-listing-container :is(.tc-event-date, .tc-event-location) {
+	display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; background: none !important;
+	font-size: 13.5px; color: var(--tcf-muted);
+}
+body.tc-front-2026 .tc-event-listing-container :is(.tc-event-date, .tc-event-location)::before {
+	content: ""; flex: 0 0 14px; height: 14px; background: currentColor; opacity: .8;
+	-webkit-mask: var(--tcf-ico) no-repeat center / contain; mask: var(--tcf-ico) no-repeat center / contain;
+}
+body.tc-front-2026 .tc-event-listing-container .tc-event-date { --tcf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2'/%3E%3Cpath d='M16 2v4M8 2v4M3 10h18'/%3E%3C/svg%3E"); color: var(--tcf-ink); font-weight: 600; }
+body.tc-front-2026 .tc-event-listing-container .tc-event-location { --tcf-ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E"); }
+body.tc-front-2026 .tc-event-listing-container .tc-event-excerpt p { margin: 4px 0 0; font-size: 14px; line-height: 1.55; color: var(--tcf-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+body.tc-front-2026 .tc-event-listing-container .tc-1-column { flex-direction: row; }
+body.tc-front-2026 .tc-event-listing-container .tclist-events:has(.tc-1-column) { grid-template-columns: 1fr; }
+body.tc-front-2026 .tc-event-listing-container .tc-1-column .tc-get-featured-image { flex: 0 0 34%; aspect-ratio: auto; min-height: 170px; }
+body.tc-front-2026 .tc-event-listing-container .tc-1-column .tc-event-content-wrap { flex: 1 1 auto; justify-content: center; padding: 20px 24px; }
+body.tc-front-2026 .tc-event-listing-container .pagination ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+body.tc-front-2026 .tc-event-listing-container .pagination .page-numbers {
+	display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 12px; box-sizing: border-box;
+	border: 1px solid var(--tcf-hairline); border-radius: var(--tcf-radius-sm); background: var(--tcf-surface);
+	color: var(--tcf-ink); font-size: 14px; font-weight: 600; text-decoration: none;
+}
+body.tc-front-2026 .tc-event-listing-container .pagination .page-numbers.current { background: var(--tcf-btn-bg); color: var(--tcf-btn-fg); border-color: transparent; }
+body.tc-front-2026 .tc-event-listing-container .pagination a.page-numbers:hover { background: var(--tcf-surface-2); }
+@media (max-width: 640px) {
+	body.tc-front-2026 .tc-event-listing-container .tc-1-column { flex-direction: column; }
+	body.tc-front-2026 .tc-event-listing-container .tc-1-column .tc-get-featured-image { flex-basis: auto; aspect-ratio: 16 / 9; min-height: 0; }
+	body.tc-front-2026 .tc-event-listing-container .tc-wrap-date-around { flex-direction: column; }
+}
+body.tc-front-2026 .tc-event-listing-container .ms-options-wrap { position: relative; }
+body.tc-front-2026 .tc-event-listing-container .ms-options-wrap > .ms-options { position: absolute; left: 0; right: 0; top: calc(100% + 4px); margin: 0 !important; z-index: 20; }
+body.tc-front-2026 .tc-event-listing-container .tc-date-wrap input.tc-event-datepicker { padding-left: 40px !important; background-position: 12px 50% !important; background-size: 16px 16px !important; background-repeat: no-repeat !important; }
+body.tc-front-2026 .tc-event-listing-container .tc-get-featured-image img[src*="default-image"] { object-fit: contain; padding: 18%; box-sizing: border-box; opacity: .35; }
+
+/* Standalone cart: after "Add to cart" Tickera shows "In cart" / "Go to cart". */
+body.tc-front-2026 table.event_tickets.tickera a.add_to_cart .title { color: inherit; }
+body.tc-front-2026 table.event_tickets.tickera .tc_in_cart { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; font-size: 14px; font-weight: 600; color: var(--tcf-muted, #6B7280); }
+body.tc-front-2026 table.event_tickets.tickera .tc_in_cart::before {
+	content: ""; width: 18px; height: 18px; border-radius: 50%; flex: none;
+	background: #10B981 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") no-repeat center / 12px;
+}
+body.tc-front-2026 table.event_tickets.tickera .tc_in_cart a { color: var(--tcf-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+body.tc-front-2026 table.event_tickets.tickera .tc_adding_to_cart { font-size: 14px; font-weight: 600; color: var(--tcf-muted, #6B7280); }
+body.tc-front-2026 table.event_tickets.tickera .tc_no_stock { font-size: 14px; font-weight: 600; color: #B42318; }
+body.tc-front-2026 table.event_tickets.tickera tr:first-child th:last-child { text-align: right; }
+
+/* ============================================================
+ * Cart page 2026: clean table, sections as cards, calmer secondary actions
+ * ============================================================ */
+body.tc-front-2026 table.tickera_table td,
+body.tc-front-2026 table.tickera_table th { border-left: 0 !important; border-right: 0 !important; border-bottom: 0 !important; }
+body.tc-front-2026 table.tickera_table td { vertical-align: middle !important; }
+body.tc-front-2026 table.tickera_table td:first-child { font-weight: 600; }
+
+/* Secondary actions: outline, not a second black button next to the main one. */
+body.tc-front-2026 input.apply_coupon,
+body.tc-front-2026 input.tickera_update,
+body.tc-front-2026 input.tickera_empty {
+	background: var(--tcf-surface) !important;
+	color: var(--tcf-ink) !important;
+	border: 1px solid var(--tcf-hairline) !important;
+	box-shadow: none !important;
+}
+body.tc-front-2026 input.apply_coupon:hover,
+body.tc-front-2026 input.tickera_update:hover { background: var(--tcf-surface-2) !important; color: var(--tcf-ink) !important; transform: none; }
+body.tc-front-2026 input.tickera_empty { color: var(--tcf-muted) !important; border-color: transparent !important; }
+body.tc-front-2026 input.tickera_empty:hover { background: #FEF2F2 !important; color: #B42318 !important; transform: none; }
+
+/* Buyer and attendee sections as cards */
+body.tc-front-2026 .tickera_buyer_info.info_section,
+body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap {
+	margin: 24px 0 0;
+	padding: 24px 24px 8px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	background: var(--tcf-surface);
+	box-shadow: var(--tcf-shadow);
+}
+body.tc-front-2026 .tickera_owner_info { margin-top: 0; }
+body.tc-front-2026 .tickera_buyer_info > h3,
+body.tc-front-2026 .tc-form-ticket-fields-wrap > h2 {
+	margin: 0 0 16px !important;
+	font-size: 20px !important;
+	font-weight: 700 !important;
+	letter-spacing: -0.015em;
+	line-height: 1.25 !important;
+	color: var(--tcf-ink) !important;
+}
+body.tc-front-2026 .tc-form-ticket-fields-wrap .owner-info-wrap {
+	margin: 0 0 16px;
+	padding: 16px 0 0;
+	border-top: 1px solid var(--tcf-hairline);
+}
+body.tc-front-2026 .tc-form-ticket-fields-wrap .owner-info-wrap > h5 {
+	margin: 0 0 12px !important;
+	font-size: 12px !important;
+	font-weight: 700 !important;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--tcf-muted) !important;
+}
+body.tc-front-2026 .tickera_buyer_info .fields-wrap label > span,
+body.tc-front-2026 .tickera_owner_info .fields-wrap label > span { font-size: 14px; font-weight: 600; color: var(--tcf-ink); }
+body.tc-front-2026 .tickera_buyer_info .fields-wrap,
+body.tc-front-2026 .tickera_owner_info .fields-wrap { margin-bottom: 14px; }
+
+/* Terms + checkout */
+body.tc-front-2026 .check-terms-label { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 15px; color: var(--tcf-ink); cursor: pointer; }
+body.tc-front-2026 .check-terms-label input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--tcf-ink); }
+body.tc-front-2026 .proceed-to-checkout-container { display: flex; justify-content: flex-end; margin: 20px 0 8px; }
+body.tc-front-2026 .proceed-to-checkout-container input.tickera_checkout { height: 50px !important; padding: 0 28px !important; font-size: 15px; border-radius: 12px; }
+@media (max-width: 600px) {
+	body.tc-front-2026 .tickera_buyer_info.info_section,
+	body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap { padding: 18px 16px 4px; }
+	body.tc-front-2026 .proceed-to-checkout-container input.tickera_checkout { width: 100%; }
+}
+body.tc-front-2026 .tickera_additional_info .info_section { float: none !important; clear: both; width: auto !important; }
+body.tc-front-2026 .tc-form-ticket-fields-wrap .owner-info-wrap:first-of-type { padding-top: 0; border-top: 0; }
+body.tc-front-2026 .tc-form-ticket-fields-wrap > h2 { border: 0 !important; padding: 0 !important; }
+body.tc-front-2026 .check-terms-label a { color: var(--tcf-ink) !important; text-decoration: underline; text-underline-offset: 3px; }
+body.tc-front-2026 .tickera_buyer_info.info_section,
+body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap { display: flow-root; }
+body.tc-front-2026 .tc-form-ticket-fields-wrap > h2,
+body.tc-front-2026 .tc-form-ticket-fields-wrap .owner-info-wrap { float: none !important; clear: both; width: auto !important; }
+
+/* Payment step: each gateway is a selectable card, the action sits inside it. */
+body.tc-front-2026 .tickera-payment-gateways {
+	margin: 16px 0 0;
+	border: 1px solid var(--tcf-hairline) !important;
+	border-radius: var(--tcf-radius);
+	background: var(--tcf-surface);
+	box-shadow: var(--tcf-shadow);
+	overflow: hidden;
+}
+body.tc-front-2026 .tickera-payment-gateways + .tickera-payment-gateways { margin-top: 12px; }
+body.tc-front-2026 .tickera-payment-gateways .plugin-title { margin: 0; padding: 0; border: 0; background: none; }
+body.tc-front-2026 .tickera-payment-gateways .plugin-title label {
+	display: flex; align-items: center; gap: 12px; margin: 0; padding: 16px 20px;
+	font-size: 15px; font-weight: 600; color: var(--tcf-ink); cursor: pointer;
+}
+body.tc-front-2026 .tickera-payment-gateways .plugin-title input[type="radio"] { width: 18px; height: 18px; margin: 0; accent-color: var(--tcf-ink); }
+body.tc-front-2026 .tickera-payment-gateways .plugin-title img.tickera-payment-options { margin-left: auto; max-height: 28px; width: auto; opacity: .85; }
+body.tc-front-2026 .tickera-payment-gateways.active { border-color: var(--tcf-ink) !important; }
+body.tc-front-2026 .tickera-payment-gateways .tc_gateway_form { border: 0 !important; background: none !important; }
+body.tc-front-2026 .tickera-payment-gateways .tc_gateway_form .inner-wrapper { padding: 0 20px 20px; }
+body.tc-front-2026 .tickera-payment-gateways .tc_gateway_form .actions { display: flex; justify-content: flex-end; margin: 0; }
+body.tc-front-2026 .tickera-payment-gateways input.tc_payment_confirm { height: 48px !important; padding: 0 26px !important; font-size: 15px; border-radius: 12px; }
+body.tc-front-2026 .tickera-payment-gateways .tc_redirect_message { display: none; }
+@media (max-width: 600px) {
+	body.tc-front-2026 .tickera-payment-gateways input.tc_payment_confirm { width: 100%; }
+}
+body.tc-front-2026 .tickera-payment-gateways.active .tc_gateway_form { max-height: none !important; overflow: visible !important; }
+
+/* ============================================================
+ * WooCommerce order received / view order (Bridge for WooCommerce)
+ * ============================================================ */
+body.tc-front-2026 .woocommerce-order,
+body.tc-front-2026 .woocommerce-MyAccount-content {
+	color: var(--tcf-ink);
+}
+
+/* "Thank you" banner */
+body.tc-front-2026 .woocommerce-order .woocommerce-thankyou-order-received {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	margin: 0 0 18px;
+	padding: 18px 20px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	background: color-mix(in srgb, var(--tcf-brand) 7%, var(--tcf-surface));
+	color: var(--tcf-ink);
+	font-size: 17px;
+	font-weight: 650;
+	line-height: 1.4;
+}
+body.tc-front-2026 .woocommerce-order .woocommerce-thankyou-order-received::before {
+	content: "";
+	flex: 0 0 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: var(--tcf-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+
+/* Order summary tiles */
+body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 10px;
+	margin: 0 0 34px;
+	padding: 0;
+	list-style: none;
+}
+body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview::before,
+body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview::after { display: none; }
+body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview li {
+	float: none;
+	margin: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius-sm);
+	background: var(--tcf-surface);
+	color: var(--tcf-muted);
+	font-size: 11.5px;
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview li strong {
+	display: block;
+	margin-top: 6px;
+	color: var(--tcf-ink);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0;
+	text-transform: none;
+	overflow-wrap: anywhere;
+}
+
+/* Section titles */
+body.tc-front-2026 .woocommerce-order-details__title,
+body.tc-front-2026 .woocommerce-order-details > h2,
+body.tc-front-2026 .woocommerce-customer-details .woocommerce-column__title {
+	margin: 30px 0 12px;
+	color: var(--tcf-ink);
+	font-size: 22px;
+	font-weight: 750;
+	line-height: 1.25;
+	letter-spacing: -.01em;
+}
+body.tc-front-2026 .woocommerce-order-details > h2:first-child,
+body.tc-front-2026 .woocommerce-order-details__title:first-child { margin-top: 0; }
+
+/* Order items table: same card as the tickets table */
+body.tc-front-2026 table.woocommerce-table--order-details {
+	width: 100%;
+	margin: 0 0 16px;
+	border-collapse: separate;
+	border-spacing: 0;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	background: var(--tcf-surface);
+	box-shadow: var(--tcf-shadow);
+	overflow: hidden;
+	color: var(--tcf-ink);
+}
+body.tc-front-2026 table.woocommerce-table--order-details th,
+body.tc-front-2026 table.woocommerce-table--order-details td {
+	padding: 14px 16px;
+	border: 0;
+	border-top: 1px solid var(--tcf-hairline);
+	background: transparent;
+	color: var(--tcf-ink);
+	font-size: var(--tcf-fs-cell);
+	line-height: var(--tcf-lh);
+	text-align: left;
+	vertical-align: top;
+}
+body.tc-front-2026 table.woocommerce-table--order-details thead th {
+	border-top: 0;
+	background: var(--tcf-head-bg);
+	color: var(--tcf-head-fg);
+	font-size: var(--tcf-fs-head);
+	font-weight: 700;
+	letter-spacing: .05em;
+	text-transform: uppercase;
+}
+body.tc-front-2026 table.woocommerce-table--order-details tbody tr:nth-child(odd) td,
+body.tc-front-2026 table.woocommerce-table--order-details tbody tr:nth-child(even) td { background: transparent; }
+body.tc-front-2026 table.woocommerce-table--order-details .product-total,
+body.tc-front-2026 table.woocommerce-table--order-details tfoot td { text-align: right; white-space: nowrap; }
+body.tc-front-2026 table.woocommerce-table--order-details :is(th, td).product-name { display: table-cell; margin: 0; }
+body.tc-front-2026 table.woocommerce-table--order-details td.product-name { font-weight: 600; }
+body.tc-front-2026 table.woocommerce-table--order-details td.product-name a {
+	color: var(--tcf-ink);
+	text-decoration: none;
+}
+body.tc-front-2026 table.woocommerce-table--order-details td.product-name a:hover { color: var(--tcf-brand); text-decoration: underline; }
+body.tc-front-2026 table.woocommerce-table--order-details .product-quantity { color: var(--tcf-muted); font-weight: 600; }
+body.tc-front-2026 table.woocommerce-table--order-details ul.wc-item-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+body.tc-front-2026 table.woocommerce-table--order-details ul.wc-item-meta li {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	margin: 0;
+	padding: 4px 10px;
+	border-radius: 8px;
+	background: var(--tcf-surface-2);
+	color: var(--tcf-ink);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+body.tc-front-2026 table.woocommerce-table--order-details ul.wc-item-meta li:empty { display: none; }
+body.tc-front-2026 table.woocommerce-table--order-details ul.wc-item-meta:not(:has(li:not(:empty))) { display: none; }
+body.tc-front-2026 table.woocommerce-table--order-details ul.wc-item-meta .wc-item-meta-label {
+	float: none;
+	margin: 0;
+	color: var(--tcf-muted);
+	font-weight: 600;
+}
+body.tc-front-2026 table.woocommerce-table--order-details ul.wc-item-meta p { display: inline; margin: 0; }
+body.tc-front-2026 table.woocommerce-table--order-details tfoot th { font-weight: 600; color: var(--tcf-muted); }
+body.tc-front-2026 table.woocommerce-table--order-details tfoot td { font-weight: 700; }
+body.tc-front-2026 table.woocommerce-table--order-details tfoot tr:last-child th,
+body.tc-front-2026 table.woocommerce-table--order-details tfoot tr:last-child td {
+	color: var(--tcf-ink);
+	font-size: var(--tcf-fs-total);
+	font-weight: 750;
+}
+
+/* "Order again" */
+body.tc-front-2026 .woocommerce-order-details .order-again { margin: 0 0 8px; }
+body.tc-front-2026 .woocommerce-order-details .order-again .button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 16px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius-sm);
+	background: var(--tcf-surface);
+	color: var(--tcf-ink);
+	font-size: 14px;
+	font-weight: 600;
+	text-decoration: none;
+	box-shadow: none;
+}
+body.tc-front-2026 .woocommerce-order-details .order-again .button:hover {
+	border-color: var(--tcf-brand);
+	background: var(--tcf-surface);
+	color: var(--tcf-brand);
+}
+
+/* Tickets on their way (order not paid yet) */
+body.tc-front-2026 .tc-wb-tickets-pending {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 18px 0 0;
+	padding: 14px 16px;
+	border: 1px dashed var(--tcf-hairline);
+	border-radius: var(--tcf-radius-sm);
+	background: var(--tcf-surface-2);
+	color: var(--tcf-muted);
+	font-size: 14.5px;
+	line-height: 1.55;
+}
+body.tc-front-2026 .tc-wb-tickets-pending::before {
+	content: "";
+	flex: 0 0 18px;
+	height: 18px;
+	margin-top: 2px;
+	border: 2px solid var(--tcf-brand);
+	border-radius: 50%;
+	background: linear-gradient(var(--tcf-brand), var(--tcf-brand)) 7px 3px / 2px 6px no-repeat, linear-gradient(var(--tcf-brand), var(--tcf-brand)) 7px 8px / 5px 2px no-repeat;
+	box-sizing: border-box;
+}
+
+/* Billing address card */
+body.tc-front-2026 .woocommerce-customer-details address {
+	margin: 0;
+	padding: 18px 20px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	background: var(--tcf-surface);
+	color: var(--tcf-ink);
+	font-size: var(--tcf-fs-cell);
+	font-style: normal;
+	line-height: 1.7;
+	box-shadow: none;
+}
+body.tc-front-2026 .woocommerce-customer-details address p { margin: 6px 0 0; color: var(--tcf-muted); }
+
+@media (max-width: 600px) {
+	body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	body.tc-front-2026 .woocommerce-order ul.woocommerce-order-overview li.email { grid-column: 1 / -1; }
+	body.tc-front-2026 .woocommerce-order .woocommerce-thankyou-order-received { font-size: 16px; padding: 16px; }
+	body.tc-front-2026 table.woocommerce-table--order-details th,
+	body.tc-front-2026 table.woocommerce-table--order-details td { padding: 12px; }
+}
+
+/* Tickets table on phones: one card row per ticket, label left, value right
+   (Tickera's front.css stacks it at 480px). */
+@media only screen and (max-width: 480px) {
+	body.tc-front-2026 table.order-details { border: 1px solid var(--tcf-hairline) !important; }
+	body.tc-front-2026 table.order-details tr {
+		margin: 0 !important;
+		padding: 6px 0;
+		border-bottom: 1px solid var(--tcf-hairline) !important;
+	}
+	body.tc-front-2026 table.order-details tr:last-child { border-bottom: 0 !important; }
+	body.tc-front-2026 table.order-details :is(th, td) { border: 0 !important; }
+	body.tc-front-2026 table.order-details td {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 7px 16px;
+		text-align: right;
+	}
+	body.tc-front-2026 table.order-details td::before {
+		float: none;
+		flex: none;
+		color: var(--tcf-muted);
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: .05em;
+		text-align: left;
+		text-transform: uppercase;
+	}
+}
+
+/* My Account (Bridge for WooCommerce): navigation and order status line */
+body.tc-front-2026 .woocommerce-MyAccount-navigation ul {
+	margin: 0;
+	padding: 8px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	background: var(--tcf-surface);
+	list-style: none;
+}
+body.tc-front-2026 .woocommerce-MyAccount-navigation li { margin: 0; padding: 0; }
+body.tc-front-2026 .woocommerce-MyAccount-navigation li a {
+	display: block;
+	padding: 10px 12px;
+	border-radius: var(--tcf-radius-sm);
+	color: var(--tcf-ink);
+	font-size: 15px;
+	font-weight: 600;
+	text-decoration: none;
+}
+body.tc-front-2026 .woocommerce-MyAccount-navigation li a:hover { background: var(--tcf-surface-2); color: var(--tcf-ink); }
+body.tc-front-2026 .woocommerce-MyAccount-navigation li.is-active a { background: var(--tcf-surface-2); color: var(--tcf-brand); }
+body.tc-front-2026 .woocommerce-MyAccount-content > p:first-child { color: var(--tcf-muted); font-size: 15px; }
+body.tc-front-2026 .woocommerce-MyAccount-content mark {
+	padding: 0;
+	background: none;
+	color: var(--tcf-ink);
+	font-weight: 700;
+}
+
+/* ============================================================
+ * Checkout polish (Dec 2026): calmer, more "product" look.
+ * CSS only on Tickera's existing markup, scoped to the themed presets.
+ * ============================================================ */
+
+/* Bold: one continuous gradient across the header row (a gradient on each
+   <th> restarted per cell and showed visible bands). */
+body.tc-front-2026 :is(table.tickera_table, table.order-details, table.event_tickets.tickera) tr:has(> th) {
+	background: var(--tcf-head-bg);
+}
+body.tc-front-2026 :is(table.tickera_table, table.order-details, table.event_tickets.tickera) th {
+	background: transparent !important;
+}
+
+/* Table header: quieter label row. */
+body.tc-front-2026 table.tickera_table th {
+	font-size: 11px;
+	letter-spacing: .07em;
+	padding: 12px 16px;
+}
+body.tc-front-2026 table.tickera_table :is(th, td):not(:first-child) { text-align: right; }
+body.tc-front-2026 table.tickera_table td.ticket-quantity,
+body.tc-front-2026 table.tickera_table th:nth-child(3) { text-align: center; }
+body.tc-front-2026 table.tickera_table td.ticket-type { font-weight: 600; }
+body.tc-front-2026 table.tickera_table td.ticket-type > p:empty { display: none; }
+body.tc-front-2026 table.tickera_table td.ticket-fee { color: var(--tcf-muted); }
+
+/* Totals: a compact right-aligned summary, one consistent label style. */
+body.tc-front-2026 table.tickera_table td.ticket-total-all {
+	padding: 16px !important;
+	background: var(--tcf-surface-2) !important;
+	text-align: right;
+}
+body.tc-front-2026 td.ticket-total-all > div {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 24px;
+	width: min(320px, 100%);
+	margin: 0 0 6px auto;
+}
+body.tc-front-2026 td.ticket-total-all > div:has(.cart_total_price) {
+	margin: 10px 0 0 auto;
+	padding-top: 12px;
+	border-top: 1px solid var(--tcf-hairline);
+}
+body.tc-front-2026 td.ticket-total-all > div.tcf-zero { display: none; }
+body.tc-front-2026 td.ticket-total-all span {
+	margin: 0 !important;
+	min-width: 0 !important;
+}
+body.tc-front-2026 td.ticket-total-all .total_item_title {
+	display: inline-block;
+	text-transform: lowercase;
+	font-weight: 500 !important;
+}
+body.tc-front-2026 td.ticket-total-all .total_item_title::first-letter { text-transform: uppercase; }
+body.tc-front-2026 td.ticket-total-all .cart_total_price_title { font-weight: 700 !important; }
+body.tc-front-2026 td.ticket-total-all .cart_total_price { font-size: 20px !important; letter-spacing: -0.01em; }
+
+/* Footer row of the cart table. */
+body.tc-front-2026 table.tickera_table td.actions { padding: 14px 16px !important; }
+body.tc-front-2026 .discount-wrap input.coupon_code { width: 200px; }
+
+/* Buyer / attendee cards: full-width fields, two columns when there is room. */
+body.tc-front-2026 #tickera_cart { container-type: inline-size; }
+body.tc-front-2026 .tickera_buyer_info.info_section,
+body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap {
+	padding: 24px 24px 10px;
+}
+body.tc-front-2026 .tickera_buyer_info > h3,
+body.tc-front-2026 .tc-form-ticket-fields-wrap > h2 {
+	font-size: 18px !important;
+	font-weight: 650 !important;
+}
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap :is(input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"], select, textarea) {
+	display: block;
+	width: 100% !important;
+	max-width: none;
+	margin: 0;
+}
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap textarea { min-height: 96px; }
+body.tc-front-2026 .tickera_buyer_info .fields-wrap > label {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+}
+body.tc-front-2026 .tickera_owner_info .fields-wrap > label { display: block; margin: 0 0 6px; }
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap label > span {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--tcf-ink);
+	opacity: .85;
+}
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap .description:not(:empty) {
+	display: block;
+	margin-top: 4px;
+	font-size: 12px;
+	color: var(--tcf-muted);
+}
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap .description:empty { display: none; }
+body.tc-front-2026 .tickera_buyer_info.info_section > p:empty,
+body.tc-front-2026 .tickera_owner_info p:empty { display: none; }
+body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap + .tc-form-ticket-fields-wrap { margin-top: 16px; }
+
+/* Field layout. Custom Forms columns (tc_field_col_N = N fields per row) are
+   honoured on a 12-column grid; plain fields go two per row. Phones: one per row. */
+body.tc-front-2026 #tickera_cart .fields-wrap {
+	float: none !important;
+	width: auto !important;
+	margin-right: 0 !important;
+}
+body.tc-front-2026 #tickera_cart .tc-clearfix { display: none; }
+@container (min-width: 560px) {
+	body.tc-front-2026 #tickera_cart .tickera_buyer_info.info_section,
+	body.tc-front-2026 #tickera_cart .tc-form-ticket-fields-wrap .owner-info-wrap {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: 16px;
+		align-items: start;
+	}
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > * { grid-column: 1 / -1; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap { grid-column: span 6; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap:not([class*="tc_field_col_"]):has(textarea, input[type="checkbox"], input[type="radio"], .tc_validate_field_type_email),
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_1 { grid-column: 1 / -1; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_2 { grid-column: span 6; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_3 { grid-column: span 4; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_4 { grid-column: span 3; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap:is(.tc_field_col_5, .tc_field_col_6, .tc_field_col_7, .tc_field_col_8, .tc_field_col_9, .tc_field_col_10) { grid-column: span 2; }
+	/* A field after the last field of a Custom Forms row starts a new row. Give the
+	   start line and the span together: grid-column-start alone turned the span
+	   into a single column (a 1/12 wide field, e.g. "Mo / bile"). */
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap { grid-column: 1 / span 6; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap:not([class*="tc_field_col_"]):has(textarea, input[type="checkbox"], input[type="radio"], .tc_validate_field_type_email),
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap.tc_field_col_1 { grid-column: 1 / -1; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap.tc_field_col_2 { grid-column: 1 / span 6; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap.tc_field_col_3 { grid-column: 1 / span 4; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap.tc_field_col_4 { grid-column: 1 / span 3; }
+	body.tc-front-2026 #tickera_cart :is(.tickera_buyer_info, .owner-info-wrap) > .fields-wrap.tc_field_col_last_child + .fields-wrap:is(.tc_field_col_5, .tc_field_col_6, .tc_field_col_7, .tc_field_col_8, .tc_field_col_9, .tc_field_col_10) { grid-column: 1 / span 2; }
+}
+
+/* Checkbox / radio fields: normal-size controls with the option text beside them. */
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap label:has(> input:is([type="checkbox"], [type="radio"])) {
+	display: inline-flex !important;
+	flex-direction: row !important;
+	align-items: center;
+	gap: 8px;
+	margin: 2px 16px 6px 0 !important;
+	font-size: 14px;
+	color: var(--tcf-ink);
+	cursor: pointer;
+}
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) input:is([type="checkbox"], [type="radio"]) {
+	width: 18px !important;
+	height: 18px !important;
+	min-width: 18px;
+	padding: 0 !important;
+	margin: 0 !important;
+	border-radius: 4px;
+	box-shadow: none !important;
+	accent-color: var(--tcf-brand);
+	flex: 0 0 18px;
+}
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap:has(input:is([type="checkbox"], [type="radio"])) > label:first-child { display: block !important; margin: 0 0 6px !important; }
+
+/* Terms + checkout: these sit on the theme's own background, so they keep
+   the theme's text colour (a light preset ink would vanish on a light page). */
+body.tc-front-2026 .check-terms-label,
+body.tc-front-2026 .check-terms-label a { color: inherit !important; }
+body.tc-front-2026 .check-terms-label { font-size: 14px; }
+body.tc-front-2026 .check-terms-label input[type="checkbox"] { accent-color: var(--tcf-brand); }
+body.tc-front-2026 .proceed-to-checkout-container { margin: 18px 0 8px; }
+body.tc-front-2026 .tickera_additional_info > p:empty { display: none; }
+
+/* Payment step */
+body.tc-front-2026 .tickera-checkout > h3 {
+	margin: 8px 0 0 !important;
+	font-size: 13px !important;
+	font-weight: 700 !important;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	opacity: .7;
+}
+body.tc-front-2026 #tc_payment_form,
+body.tc-front-2026 .tickera-payment-gateways { box-sizing: border-box; max-width: 100%; }
+body.tc-front-2026 .tickera-payment-gateways .plugin-title :is(img, svg) { color: var(--tcf-muted); }
+body.tc-front-2026.tc-tone-dark .tickera-payment-gateways .plugin-title img { filter: invert(1) brightness(1.6); opacity: .7; }
+
+/* Payment confirmation (wrapper added by the 2026 front end). */
+body.tc-front-2026 .tcf-confirm {
+	position: relative;
+	/* Only vertical margins: a block theme centres content with auto side margins. */
+	margin-top: 8px;
+	margin-bottom: 24px;
+	padding: 24px 24px 20px 84px;
+	border: 1px solid var(--tcf-hairline);
+	border-radius: var(--tcf-radius);
+	background: var(--tcf-surface);
+	box-shadow: var(--tcf-shadow);
+	color: var(--tcf-ink);
+	font-size: 15px;
+	line-height: 1.6;
+}
+body.tc-front-2026 .tcf-confirm::before,
+body.tc-front-2026 .tcf-confirm::after {
+	content: "";
+	position: absolute;
+	left: 24px;
+	top: 24px;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+body.tc-front-2026 .tcf-confirm::before { background: var(--tcf-surface-2); }
+body.tc-front-2026 .tcf-confirm::after {
+	background: var(--tcf-accent);
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / 22px no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
+body.tc-front-2026 .tcf-confirm--order_paid::before { background: #16a34a; }
+body.tc-front-2026 .tcf-confirm--order_paid::after {
+	background: #ffffff;
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+	-webkit-mask-size: 20px;
+	mask-size: 20px;
+}
+body.tc-front-2026 :is(.tcf-confirm--order_cancelled, .tcf-confirm--order_fraud, .tcf-confirm--order_refunded)::before { background: #b42318; }
+body.tc-front-2026 :is(.tcf-confirm--order_cancelled, .tcf-confirm--order_fraud, .tcf-confirm--order_refunded)::after {
+	background: #ffffff;
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M7 7l10 10M17 7L7 17'/%3E%3C/svg%3E");
+	-webkit-mask-size: 18px;
+	mask-size: 18px;
+}
+body.tc-front-2026 .tcf-confirm p { margin: 0 0 8px; color: inherit; }
+body.tc-front-2026 .tcf-confirm p:first-child { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+body.tc-front-2026 .tcf-confirm p:empty { display: none; }
+body.tc-front-2026 .tcf-confirm > :last-child { margin-bottom: 0; }
+body.tc-front-2026 .tcf-confirm > br:last-child { display: none; }
+body.tc-front-2026 .tcf-confirm strong { font-weight: 700; color: inherit; }
+body.tc-front-2026 .tcf-confirm a {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--tcf-btn-bg);
+	color: var(--tcf-btn-fg) !important;
+	font-size: 13px;
+	font-weight: 600;
+	text-decoration: none;
+}
+body.tc-front-2026 .tcf-confirm a:hover { background: var(--tcf-btn-bg-hover); }
+@media (max-width: 600px) {
+	body.tc-front-2026 .tcf-confirm { padding: 76px 18px 16px; }
+	body.tc-front-2026 .tcf-confirm::before,
+	body.tc-front-2026 .tcf-confirm::after { left: 18px; top: 20px; }
+}
+
+/* Order details: the summary becomes a card (its own surface, so preset ink
+   is safe inside it). */
+body.tc-front-2026 #order_details > p:has(> label) {
+	margin: 0;
+	padding: 18px 22px;
+	border: 1px solid var(--tcf-hairline);
+	background: var(--tcf-surface);
+	color: var(--tcf-ink);
+}
+body.tc-front-2026 #order_details > p:has(> label):first-of-type {
+	border-radius: var(--tcf-radius) var(--tcf-radius) 0 0;
+	box-shadow: var(--tcf-shadow);
+}
+body.tc-front-2026 #order_details > p:has(> #order_total) {
+	border-top: 0;
+	border-radius: 0 0 var(--tcf-radius) var(--tcf-radius);
+	background: var(--tcf-surface-2);
+	box-shadow: var(--tcf-shadow);
+	margin-bottom: 24px;
+}
+body.tc-front-2026 #order_details > p:has(> label):first-of-type:has(+ p > #order_total) { box-shadow: none; }
+body.tc-front-2026 #order_details > p > br { display: none; }
+body.tc-front-2026 #order_details > p > label {
+	display: flex;
+	gap: 16px;
+	margin: 0;
+	padding: 4px 0;
+	color: inherit;
+	line-height: 1.5;
+}
+body.tc-front-2026 #order_details > p > label .order_details_title {
+	flex: 0 0 140px;
+	width: auto;
+	opacity: 1;
+	color: var(--tcf-muted);
+	font-weight: 500;
+}
+body.tc-front-2026 #order_details #order_total { font-size: 17px; font-weight: 700; }
+body.tc-front-2026 #order_details #order_total .order_details_title { color: var(--tcf-ink); font-weight: 700; }
+body.tc-front-2026 #order_details > p:empty { display: none; }
+body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap label > span {
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0;
+	line-height: 1.4;
+}
+body.tc-front-2026 .tickera_owner_info .fields-wrap > label { height: auto; line-height: 1.4; }
+body.tc-front-2026 table.tickera_table td.ticket-type > p { margin: 0; }
+body.tc-front-2026 table.tickera_table td.ticket-type .tc-cart-seat-wrap:empty { display: none; }
+body.tc-front-2026 .tickera_additional_info > p:has(> .check-terms-label) { margin: 20px 0 0; }
+body.tc-front-2026 .check-terms-label { margin-top: 0; }
+body.tc-front-2026 .tcf-confirm { box-sizing: border-box; }
+body.tc-front-2026 #order_details label.tcf-zero { display: none !important; }
+
+/* Cart / payment summary on phones: each ticket becomes a two-line row
+   (name + line total, then quantity + unit price), no horizontal overflow. */
+@media (max-width: 600px) {
+	body.tc-front-2026 table.tickera_table thead { display: none; }
+	body.tc-front-2026 table.tickera_table,
+	body.tc-front-2026 table.tickera_table tbody { display: block; width: 100%; box-sizing: border-box; }
+	body.tc-front-2026 table.tickera_table tbody > tr { display: block; border-bottom: 0 !important; }
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		column-gap: 12px;
+		row-gap: 8px;
+		padding: 14px 16px;
+		border-top: 1px solid var(--tcf-hairline);
+	}
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type):first-child { border-top: 0; }
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type) > td {
+		display: block;
+		padding: 0 !important;
+		border: 0 !important;
+		text-align: left;
+	}
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type) > td.ticket-type { grid-column: 1; grid-row: 1; }
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type) > td.ticket-total { grid-column: 2; grid-row: 1; text-align: right; }
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type) > td.ticket-quantity { grid-column: 1; grid-row: 2; }
+	body.tc-front-2026 table.tickera_table tbody > tr:has(> td.ticket-type) > td.ticket-price {
+		display: block !important;
+		grid-column: 2;
+		grid-row: 2;
+		text-align: right;
+		font-size: 13px;
+		color: var(--tcf-muted);
+	}
+	body.tc-front-2026 table.tickera_table tbody > tr > td.ticket-fee { display: none !important; }
+	body.tc-front-2026 table.tickera_table td.ticket-quantity:not(:has(.tickera_button))::before { content: "\00d7\00a0"; color: var(--tcf-muted); }
+	body.tc-front-2026 table.tickera_table tbody > tr.last-table-row > td,
+	body.tc-front-2026 table.tickera_table tbody > tr > td.actions { display: block; width: auto; border-top: 1px solid var(--tcf-hairline) !important; }
+	body.tc-front-2026 td.ticket-total-all > div { width: 100%; }
+
+	body.tc-front-2026 .tickera-checkout .action-wrap { flex-direction: column; align-items: stretch; gap: 10px; }
+	body.tc-front-2026 .tickera-checkout .discount-wrap { display: flex; flex-direction: row; width: 100%; }
+	body.tc-front-2026 .tickera-checkout .discount-wrap input.coupon_code { flex: 1 1 auto; width: auto !important; text-align: left; }
+	body.tc-front-2026 .tickera-checkout .discount-wrap input.apply_coupon { width: auto !important; }
+	body.tc-front-2026 .tickera-checkout .update-wrap { justify-content: space-between; }
+	body.tc-front-2026 .tickera-checkout .update-wrap > * { flex: 0 0 auto; width: auto !important; }
+	body.tc-front-2026 table.event_tickets.tickera td { box-sizing: border-box; }
+	body.tc-front-2026 table.event_tickets.tickera tr:has(> th) { display: none; }
+}
+
+/* Quantity stepper: one calm pill, no grey blocks or inner dividers, real
+   minus / plus glyphs (the button text "-" / "+" is kept for screen readers
+   and drawn transparent). */
+body.tc-front-2026 {
+	--tcf-glyph-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1428' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+	--tcf-glyph-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1428' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 12h12M12 6v12'/%3E%3C/svg%3E");
+}
+body.tc-front-2026.tc-tone-dark {
+	--tcf-glyph-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f2fa' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E");
+	--tcf-glyph-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4f2fa' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 12h12M12 6v12'/%3E%3C/svg%3E");
+}
+body.tc-front-2026 .inner-wrap:has(.tc_quantity_selector) {
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	border-radius: 999px;
+	background: var(--tcf-surface);
+}
+body.tc-front-2026 input.tickera_button.minus,
+body.tc-front-2026 input.tickera_button.plus {
+	width: 32px !important;
+	min-width: 32px !important;
+	max-width: 32px !important;
+	height: 32px !important;
+	flex: 0 0 32px;
+	border-radius: 50% !important;
+	background-color: transparent !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	background-size: 16px 16px !important;
+	color: transparent !important;
+	text-shadow: none;
+	font-size: 0 !important;
+}
+body.tc-front-2026 input.tickera_button.minus { background-image: var(--tcf-glyph-minus) !important; }
+body.tc-front-2026 input.tickera_button.plus { background-image: var(--tcf-glyph-plus) !important; }
+body.tc-front-2026 input.tickera_button.minus:hover,
+body.tc-front-2026 input.tickera_button.plus:hover { background-color: var(--tcf-surface-2) !important; }
+body.tc-front-2026 input.tickera_button.minus:focus-visible,
+body.tc-front-2026 input.tickera_button.plus:focus-visible { outline: 2px solid var(--tcf-accent); outline-offset: 1px; }
+body.tc-front-2026 input.quantity.tc_quantity_selector {
+	width: 34px !important;
+	min-width: 34px !important;
+	max-width: 34px !important;
+	flex: 0 0 34px;
+	height: 32px !important;
+	border: 0 !important;
+	background: transparent !important;
+	font-size: 15px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	box-shadow: none !important;
+}
+
+/* Inline validation: quiet red hint under the field, no thick green bar. */
+body.tc-front-2026 #tickera_cart input.valid,
+body.tc-front-2026 #tickera_cart select.valid,
+body.tc-front-2026 #tickera_cart textarea.valid { border: 1px solid var(--tcf-hairline) !important; }
+body.tc-front-2026 #tickera_cart :is(input, select, textarea).has-error { border: 1px solid #d92d20 !important; box-shadow: 0 0 0 3px rgba(217, 45, 32, .12) !important; }
+body.tc-front-2026 #tickera_cart label.has-error,
+body.tc-front-2026 #tickera_cart .fields-wrap label[id$="-error"] {
+	display: block !important;
+	margin: 6px 0 0 !important;
+	font-size: 12px !important;
+	font-weight: 500;
+	line-height: 1.4;
+	color: #d92d20 !important;
+}
+body.tc-front-2026.tc-tone-dark #tickera_cart label.has-error,
+body.tc-front-2026.tc-tone-dark #tickera_cart .fields-wrap label[id$="-error"] { color: #fda29b !important; }
+
+/* ============================================================
+ * Seating Charts: "Pick your seat(s)" button (new seat map .tcsc-open and
+ * the classic map's .tc_seating_map_button) in the preset's button style.
+ * ============================================================ */
+body.tc-front-2026 button.tc_seating_map_button,
+body.tc-front-2026 button.tcsc-open {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 50px;
+	padding: 0 26px !important;
+	border: 0 !important;
+	border-radius: var(--tcf-radius-sm) !important;
+	background: var(--tcf-btn-bg) !important;
+	color: var(--tcf-btn-fg) !important;
+	box-shadow: var(--tcf-btn-shadow) !important;
+	font-family: inherit;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	line-height: 1.2 !important;
+	letter-spacing: 0;
+	text-transform: none !important;
+	text-shadow: none !important;
+	cursor: pointer;
+	transition: background .15s ease, transform .08s ease, box-shadow .2s ease;
+}
+body.tc-front-2026 button.tc_seating_map_button:hover,
+body.tc-front-2026 button.tcsc-open:hover {
+	background: var(--tcf-btn-bg-hover) !important;
+	color: var(--tcf-btn-fg) !important;
+	transform: translateY(-1px);
+	box-shadow: var(--tcf-btn-shadow-hover) !important;
+}
+body.tc-front-2026 button.tc_seating_map_button:focus-visible,
+body.tc-front-2026 button.tcsc-open:focus-visible {
+	outline: 2px solid var(--tcf-accent);
+	outline-offset: 3px;
+}
+body.tc-front-2026 button.tcsc-open svg { width: 20px; height: 20px; flex: 0 0 20px; }
+/* Classic map button gets the same seat icon as the new one. */
+body.tc-front-2026 button.tc_seating_map_button:not(.tcsc-open)::before {
+	content: "";
+	width: 20px;
+	height: 20px;
+	flex: 0 0 20px;
+	background: currentColor;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 18V21H7V18H17V21H20V18C21.1 18 22 17.1 22 16V8H2V16C2 17.1 2.9 18 4 18Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 18V21H7V18H17V21H20V18C21.1 18 22 17.1 22 16V8H2V16C2 17.1 2.9 18 4 18Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 600px) {
+	body.tc-front-2026 button.tc_seating_map_button,
+	body.tc-front-2026 button.tcsc-open { width: 100%; }
+}
+
+/* Privacy checkbox: same look as the terms checkbox. */
+/* Terms + checkout */
+body.tc-front-2026 .check-privacy-label { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-size: 15px; color: var(--tcf-ink); cursor: pointer; }
+body.tc-front-2026 .check-privacy-label input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--tcf-ink); }
+body.tc-front-2026 .check-privacy-label a { color: var(--tcf-ink) !important; text-decoration: underline; text-underline-offset: 3px; }
+/* Terms + checkout: these sit on the theme's own background, so they keep
+   the theme's text colour (a light preset ink would vanish on a light page). */
+body.tc-front-2026 .check-privacy-label,
+body.tc-front-2026 .check-privacy-label a { color: inherit !important; }
+body.tc-front-2026 .check-privacy-label { font-size: 14px; }
+body.tc-front-2026 .check-privacy-label input[type="checkbox"] { accent-color: var(--tcf-brand); }
+body.tc-front-2026 .tickera_additional_info > p:has(> .check-privacy-label) { margin: 20px 0 0; }
+body.tc-front-2026 .check-privacy-label { margin-top: 0; }
+
+/* Age confirmation checkbox (General settings > "Show age check"): it sat right
+   under the last attendee card with no gap and an unstyled box. Same look and
+   spacing as the terms / privacy checkboxes. */
+body.tc-front-2026 .tc-age-check-label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 20px 0 0; font-size: 14px; line-height: 1.5; color: inherit; cursor: pointer; }
+body.tc-front-2026 .tc-age-check-label input[type="checkbox"] { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--tcf-brand); }
+body.tc-front-2026 .tc-age-check-label .tc-age-check-error { flex-basis: 100%; margin: 0; font-size: 13px; }

@@ -23,6 +23,9 @@ if ( isset( $_POST[ 'save_tc_settings' ] ) ) {
                 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized within tickera_sanitize_array().
                 $save_data = isset( $_POST[ 'tickera_general_setting' ] ) ? tickera_sanitize_array( wp_unslash( $_POST[ 'tickera_general_setting' ] ) ) : [];
 
+                $tickera_general_settings_screen = new \Tickera\TC_Settings_General();
+                $save_data = tickera_keep_settings_not_shown( $save_data, get_option( 'tickera_general_setting', [] ), $tickera_general_settings_screen->get_settings_general_fields(), $tickera_general_settings_screen->get_settings_general_sections() );
+
                 update_option( 'tickera_general_setting', $save_data );
             }
             tickera_do_action( 'tickera_save_tc_general_settings' );

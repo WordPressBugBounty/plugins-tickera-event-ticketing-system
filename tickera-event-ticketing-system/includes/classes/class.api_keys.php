@@ -49,7 +49,7 @@ if ( ! class_exists( '\Tickera\TC_API_Keys' ) ) {
                     'field_name' => 'api_key_name',
                     'field_title' => __( 'API key title', 'tickera-event-ticketing-system' ),
                     'field_type' => 'text',
-                    'field_description' => __( 'For example: iPhone 1, South Entrance, John Smith etc. This name will be linked with every check-in operation.', 'tickera-event-ticketing-system' ),
+                    'field_description' => __( 'For example: Front door, South Entrance, John Smith etc. This name will be linked with every check-in operation.', 'tickera-event-ticketing-system' ),
                     'table_visibility' => true,
                     'post_field_type' => 'post_meta',
                 ),
@@ -59,7 +59,7 @@ if ( ! class_exists( '\Tickera\TC_API_Keys' ) ) {
                     'field_type' => 'text',
                     'field_description' => sprintf(
                         /* translators: %s: Tickera */
-                        __( 'This is the API key you will have to enter in your %s <a href="https://apps.apple.com/us/app/checkinera/id1487078834" target="_blank">iPhone</a>, <a href="https://play.google.com/store/apps/details?id=com.tickera.checkinera&hl=en" target="_blank">Android</a> or premium <a href="https://tickera.com/checkinera-web/" target="_blank">Web app</a> check-in application', 'tickera-event-ticketing-system' ),
+                        __( 'Door staff sign in to the %s check-in app (<a href="https://tickera.com/checkinera-app/" target="_blank">Checkinera</a>, on checkinera.com or on this site) with this API key.', 'tickera-event-ticketing-system' ),
                         esc_html( $tc->title )
                     ),
                     'table_visibility' => true,

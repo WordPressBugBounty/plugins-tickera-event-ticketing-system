@@ -74,7 +74,11 @@ if ( ! class_exists( '\Tickera\Addons\TC_Barcode_Reader_Core' ) ) {
 
                         } else {
 
-                            // Fail
+                            // Fail. When the site knows why (check-in rules, date of the ticket), say it.
+                            if ( is_array( $checkin_result ) && ! empty( $checkin_result[ 'message' ] ) ) {
+                                wp_send_json( array( 'code' => 2, 'message' => wp_strip_all_tags( (string) $checkin_result[ 'message' ] ) ) );
+                            }
+
                             wp_send_json( 2 );
                         }
                     }
@@ -145,11 +149,49 @@ if ( ! class_exists( '\Tickera\Addons\TC_Barcode_Reader_Core' ) ) {
                     'message_barcode_api_key_not_selected' => sprintf(
                     /* translators: %s: A link to the Tickera > Setings > API Access */
                         __( 'Please create and select an <a href="%s">API Key</a> in order to check in the ticket.', 'tickera-event-ticketing-system' ),
-                        esc_url( admin_url( 'admin.php?page=tc_settings&tab=api' ) ),
+                        esc_url( admin_url( 'admin.php?page=tc_settings&tab=api' ) )
                     ),
                     'message_barcode_cannot_be_empty' => __( 'Ticket code cannot be empty', 'tickera-event-ticketing-system' ),
                 ) );
                 wp_enqueue_style( $this->name . '-admin', $this->plugin_url . 'css/admin.css', array(), $this->version );
+
+                // New admin (Tickera 2026): check-in station layout.
+                if ( class_exists( 'Tickera\TC_Admin_2026' ) ) {
+                    $css = $this->plugin_dir . 'css/admin-2026.css';
+                    $js = $this->plugin_dir . 'js/admin-2026.js';
+                    wp_enqueue_style( $this->name . '-admin-2026', $this->plugin_url . 'css/admin-2026.css', array( $this->name . '-admin', 'tc-admin-2026' ), file_exists( $css ) ? filemtime( $css ) : $tc->version );
+                    wp_enqueue_script( $this->name . '-admin-2026', $this->plugin_url . 'js/admin-2026.js', array( 'jquery', $this->name . '-admin' ), file_exists( $js ) ? filemtime( $js ) : $tc->version, true );
+                    wp_localize_script( $this->name . '-admin-2026', 'tc26Barcode', array(
+                        'apiUrl' => admin_url( 'edit.php?post_type=tc_events&page=tc_settings&tab=api' ),
+                        'i18n' => array(
+                            'keyLabel'    => __( 'Check-in key', 'tickera-event-ticketing-system' ),
+                            'keyHelp'     => __( 'Only tickets for the events this key covers are accepted.', 'tickera-event-ticketing-system' ),
+                            'enter'       => __( 'Enter', 'tickera-event-ticketing-system' ),
+                            'checkIn'     => __( 'Check in', 'tickera-event-ticketing-system' ),
+                            'checkInHelp' => __( 'Same as pressing Enter', 'tickera-event-ticketing-system' ),
+                            'placeholder' => __( 'Scan a ticket or type its code', 'tickera-event-ticketing-system' ),
+                            'fieldLabel'  => __( 'Ticket code', 'tickera-event-ticketing-system' ),
+                            'idle'        => __( 'Click here, then scan', 'tickera-event-ticketing-system' ),
+                            'ready'       => __( 'Ready to scan', 'tickera-event-ticketing-system' ),
+                            'readyHelp'   => __( 'Scan the code on a ticket, or type it and press Enter or Check in.', 'tickera-event-ticketing-system' ),
+                            'checking'    => __( 'Checking...', 'tickera-event-ticketing-system' ),
+                            'ok'          => __( 'Checked in', 'tickera-event-ticketing-system' ),
+                            'notOk'       => __( 'Not checked in', 'tickera-event-ticketing-system' ),
+                            'notFound'    => __( 'Ticket not found', 'tickera-event-ticketing-system' ),
+                            'noKeyTitle'  => __( 'Create a check-in key first', 'tickera-event-ticketing-system' ),
+                            'noKeyHelp'   => __( 'A check-in key decides which events this station can check people in for. It takes a few seconds in Settings > API Access.', 'tickera-event-ticketing-system' ),
+                            'noKeyBtn'    => __( 'Create a key', 'tickera-event-ticketing-system' ),
+                            'session'     => __( 'This session', 'tickera-event-ticketing-system' ),
+                            'checkedIn'   => __( 'Checked in', 'tickera-event-ticketing-system' ),
+                            'problems'    => __( 'Problems', 'tickera-event-ticketing-system' ),
+                            'emptyLog'    => __( 'Scans from this page show up here.', 'tickera-event-ticketing-system' ),
+                            'recent'      => __( 'Recent scans', 'tickera-event-ticketing-system' ),
+                            'tipTitle'    => __( 'Checking in at the door?', 'tickera-event-ticketing-system' ),
+                            'tipText'     => __( 'The Checkinera app turns any phone into a scanner, works offline and syncs with this site.', 'tickera-event-ticketing-system' ),
+                            'tipLink'     => __( 'See Checkinera', 'tickera-event-ticketing-system' ),
+                        ),
+                    ) );
+                }
             }
         }
     }

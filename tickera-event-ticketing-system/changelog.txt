@@ -1,5 +1,66 @@
-Plugin Name: Tickera
-Author: Tickera.com=====
+== Changelog ==
+
+= 4.0.0.0 =
+* Fixed (2026 front end): the admin notice on an event page ("you have associated ticket types... but you don't show them") broke into narrow columns and sat at the page's left edge; it is now one readable card in the content column. The payment confirmation card is centred in the content column too. On the cart, a Custom Forms field that starts a new row after a row of fields was one twelfth wide (e.g. "Mo / bile"); it now keeps its width. The age confirmation checkbox has the same spacing and look as the terms checkbox instead of sitting against the last attendee card.
+* Check-in is offered as one app: Checkinera on checkinera.com or on your own site, for phones, tablets and computers (it installs like an app). The admin screens, setup wizard and API key help no longer point to the separate iOS / Android store apps.
+* New: version 2 of the check-in API for check-in apps: the whole guest list in a few compact pages and only what changed since the last look (new tickets, check-ins on other devices). Used by Checkinera; the old API is unchanged for other apps.
+* Improved: check-in API counts and lists are much faster for big events (fewer database queries per ticket). Add-ons can read their own data for a whole page of the list at once (tickera_checkin_prime_tickets action). Details switched off in Checkinera > Settings > Guest details (ticket type, event, buyer name, buyer e-mail, attendee e-mail) are left out of the check-in apps' list (option tickera_checkin_app_hidden_details, tickera_checkin_app_hidden_details filter). Each ticket in the list has its ticket type on its own (tickera_checkin_ticket_type_title filter). Tickets that check out too are marked in the list, so check-in apps know the next scan is an exit also offline.
+* New: Redesigned admin. Every Tickera screen (events, ticket types, orders, attendees, settings and the add-on settings) uses the new design.
+* New: Analytics (Tickera > Analytics) with Overview, Sales, Audience, Marketing, Check-in and Events tabs: revenue, tickets, orders, buyers, check-ins over time, comparison with an earlier period or another event, a sales forecast and short insights. Optional e-mail alerts (low stock, sold out, stalled sales, failing payments) and a weekly report, off by default. Works in standalone mode and with Bridge for WooCommerce. Existing sales are indexed once in the background.
+* New: Get started page (Tickera > Get started). A checklist that ticks itself off as you set up the store, with store mode, currency, tax and pages set right on the page. It takes the place of the Installation Wizard; existing sites are not sent through setup again.
+* New: Events list shows tickets sold per event, the next date, the venue, a copyable shortcode and a link to the event's attendees.
+* Improved: white label (TICKET_PLUGIN_TITLE in wp-config.php) now replaces "Tickera" everywhere in the admin, not only in the menu: the new 4.0 screens, settings texts, add-on screens and notices, and the add-ons' names and descriptions on the Plugins screen.
+* Fixed: Attendees & Tickets showed a ticket whose scans were all refused (wrong date, already used) as "Checked in · 2×" in green, and counted it in "Checked in". Only check-ins that went through count now; refused scans are shown as such. The drawer's check-in history shows the API key's name, linked to the key, instead of its number.
+* New: Attendee drawer on Attendees & Tickets with the ticket, event, order, buyer, form answers and check-in history, plus manual check-in, download and a link to the order.
+* New: Manual check-in from the attendee drawer follows the ticket's check-in rules and shows why a check-in is refused.
+* New: Barcode Reader check-in station: pick the check-in key, scan or type a code, see the result and a log of this session's scans with the reason for each refused scan.
+* New: "Ticketing Store at a Glance" dashboard widget rebuilt on Analytics; it now also works with Bridge for WooCommerce.
+* New: Four front-end styles: Ocean, Sunset, Midnight and Editorial (Settings > Appearance).
+* New: Slide-out cart for standalone stores, with a floating cart button (Settings > Appearance).
+* New: Support for the Recurring Events add-on. Each ticket keeps its date, and the date is shown in the cart, checkout, e-mails, PDF tickets, orders and the attendee list. Capacity, minimum and maximum per order and maximum per user count per date. Check-in can be limited to the ticket's own date.
+* New: Check-in API accepts an optional date, API keys can be limited to specific dates, and refused scans return the reason (another date, another event, check-in not open yet, event ended, key not valid). Clients that do not send a date work as before.
+* New: The "When the event starts" check-in rule uses the ticket's own date for repeating events.
+* Improved: Cart, payment, order confirmation and order details pages in all front-end styles: two-column fields, a cleaner order summary without zero-value rows, a compact quantity selector, readable totals and a mobile layout without horizontal scrolling.
+* Improved: The "Pick your seat(s)" button of Seating Charts follows the selected front-end style, and pages that only contain a seat map get the style too.
+* Improved: Settings > Payment Gateways shows each gateway as a card with its own switch.
+* Improved: Currency settings explain what prices show when no currency symbol is set.
+* Improved: Upcoming Events widget lists repeating events by their next date.
+* Added the `tickera_before_order_created_error` filter, letting add-ons block an order before anything is written to the database (e.g. Tickera Seating Charts rejecting a seat another order already claimed).
+* Added the `tickera_ticket_designer_ai_model_preference` filter to customize, shorten, or reorder the Ticket Designer AI Assistant's model preference list.
+* Added the `tickera_tickets_instances_search_post_ids` filter, letting add-ons include matches from data stored outside the posts tables in the Attendees & Tickets search (e.g. Bridge for WooCommerce searching orders stored with HPOS).
+* Improved: Attendees list search reliability when other plugins modify the same query filters.
+* Fixed: PayPal Standard IPN cancellation passing an invalid order reference due to a variable-variable bug.
+* Fixed: Stripe checkout error caused by the deprecated `payment_method_types` parameter.
+* Improved: PayPal Standard IPN now marks denied payments as fraud, refunded payments as refunded, and failed/expired/voided payments as cancelled.
+* Improved Stripe 3D Secure checkout with additional payment methods and secure webhook validation.
+* Improved Stripe webhook management by automatically maintaining webhooks for active gateways.
+* Fixed: Cart 404 error for logged-out visitors when wp-admin is blocked. Theme overrides of `shortcode-cart-contents.php` need updating.
+* Fixed: Critical error caused by malformed cart form submissions.
+* Fixed: Sold-out tickets staying in the cart with an incorrect quantity when stock or the event limit is exceeded.
+* Fixed: Cart quantities exceeding the remaining event limit across multiple ticket types.
+* Fixed: Required cart fields missing from the submission not being validated.
+* Fixed: Empty carts being sent to the payment page.
+* Fixed: Proceed to Checkout reloading the cart when no fields are required.
+* Fixed: PHP warnings from invalid ticket data in cart submissions.
+* WordPress 7.2 compatibility.
+* Fixed: Deprecation notice from the TinyMCE editor registration on block editor screens in WordPress 7.2.
+* Fixed: PHP warning in the Customizer and Site Editor caused by Tickera block editor assets expecting a current post.
+* Fixed: PHP warnings when the Administrator or Staff role is missing (e.g. removed or renamed by a role editor plugin).
+* Fixed: Staff role capabilities not being added until the next admin page load after the role was first created.
+* Fixed: Saving the General or E-mail settings while Bridge for WooCommerce is active removed the standalone settings that screen does not show (currency, tax, fees, standalone e-mails). They are kept now.
+* New: tickera_order_status_sql() / filter "tickera_order_status_sql": the status of a ticket's order in SQL, used by the check-in API (Bridge for WooCommerce sets it to the real WooCommerce order status).
+* Fixed: Deprecation notices for `print_emoji_styles` and `wp_admin_bar_header` on the Installation Wizard.
+* Fixed: Installation Wizard font being blocked as mixed content on HTTPS sites.
+* Fixed: Settings > API Access bulk delete failing with "headers already sent" and repeating the delete on page reload.
+* Fixed: PHP 7.1 and 7.2 compatibility of the Barcode Reader admin screen (trailing comma in a function call).
+* Fixed: PHP 8.2 deprecation notices from the Attendees & Tickets search.
+* Fixed: Tickera > Orders list stopping with a fatal error when an order had no total or payment gateway value.
+* Fixed: an order moved to Trash and restored came back as Draft, so its tickets stopped counting as sold and check-in refused them. A restored order now gets its previous status.
+* Fixed: a discount code that could no longer be used (used up or expired) stayed on the cart even after the buyer emptied the code field, and every checkout went back to the cart. The code is now removed.
+* Fixed: the check-in notification e-mail (Check-in Notifications add-on) was sent before the check-in rules ran, so a refused check-in sent it too.
+* Fixed: a new discount code got today's date and time as its expiration date, so a code saved without changing it expired at once. The field now starts empty, and an empty expiration date means the code does not expire (also in the discount codes list: "No expiry").
+* Fixed: a ticket type switched off in the Ticket Types list could still be bought from a cart filled before it was switched off.
+* Developers: new filters and actions `tickera_ticket_instance_created`, `tickera_ticket_checkin_allowed`, `tickera_ticket_checkin_event_start`, `tickera_ticket_checkin_refused_message`, `tickera_tickets_user_purchased_count`, `tickera_upcoming_events_widget_events`, `tickera_side_cart_item`, `tickera_side_cart_updated` and `tickera_frontend_2026_is_themed_screen`. The `TICKERA_OCCURRENCE_HOOKS` constant tells add-ons these hooks are available.
 
 = 3.6.0.9 23/10/2026 =
 * Improved Ticket Designer to display same-day event date and time ranges (e.g September 18, 2026 1:03 PM - 2:03 PM)
@@ -69,7 +130,8 @@ Author: Tickera.com=====
 * Fixed: Embedded font rendering in generated ticket PDFs so the PDF matches the on-screen design.
 
 = 3.5.7.4 05/06/2026 =
-* Dir name fixed.
+* Dashboard > All Users filter role bug fixed when Bridge for Woocommerce is active.
+* Freemius SDK updated to v2.13.1
 
 = 3.5.7.3 05/06/2026 =
 * Currency and Format bug fixed.
@@ -99,11 +161,6 @@ Author: Tickera.com=====
 = 3.5.6.7 29/01/2026 =
 * Escape and sanitize "Event Terms & Conditions" Element. Critical error occurred when the element's content html is incorrectly formatted.
 * Option to enable email attachment in "Client Order Completed Email" and "Admin Order Completed Email"
-* Removed empty option from a required select field.
-
-= 3.5.6.7 29/01/2026 =
-* Escape and sanitize "Event Terms & Conditions" Element. Critical error occurred when the element's content html is incorrectly formatted.
-* Option to enable email attachment in "Client Order Placed Email", "Client Order Completed Email", "Admin Order Placed Email" and "Admin Order Completed Email"
 * Removed empty option from a required select field.
 
 = 3.5.6.6 14/01/2026 =
@@ -178,7 +235,7 @@ Author: Tickera.com=====
 * New ORDER_DETAILS placeholder for "Admin Order Placed Email" Notification
 
 
-= 3.5.5.5 23/04/2024 =
+= 3.5.5.5 23/04/2025 =
 * New "tc_pdf_font_measure_divisor" filter hook. Allow developers to adjust the font space distance.
 * Critical error on Tickera > Tickets Template when running Tickera free version alongside a paid add-on. [Fixed]
 * Render the current checked-in date without converting to the local timezone.
@@ -201,7 +258,7 @@ Author: Tickera.com=====
 * New discount scope option in Tickera > Discount Codes.
 * Broken Access Control vulnerability via Event duplication. [Fixed]
 
-= 3.5.5.2 XX/XX/XXXX =
+= 3.5.5.2 22/02/2025 =
 * Updated "Offline Payment Gateway" > "Visible to admin only" option to "Visible to user roles".
 * Discontinued "tc_change_user_role_offline_payment" filter hook.
 * Freemius SDK updated to v2.11
@@ -220,68 +277,6 @@ Author: Tickera.com=====
 * Ticket checkin via Tickera > Barcode Reader can be processed by admin and associated APIs user only. No privilege access will be invalidated.
 * Additional error handler in Authorize.net payment method.
 
-= 3.5.5.0 10/12/2024 =
-* Ability to enable/disable wpautop within Tickera Custom Post Types via "tc_the_content_wpautop" filter hook. Argument(s): $content
-
-= 3.5.4.9 03/12/2024 =
-* Additional security patch for Checkin API
-
-= 3.5.4.8 18/11/2024 =
-* Unable to save "Background Placement" option in Tickera > Ticket Templates.
-* Unable to render "Google Map" Ticket Template Element. [Fixed]
-* Set offline payments active as default.
-* Load up localization file on init hook
-
-= 3.5.4.7 06/11/2024 =
-* Additional error handler for Stripe payment method.
-* New "Background Placement" option in Tickera > Ticket Templates. The option allows to render background image either in first page or across all pdf pages.
-
-= 3.5.4.6 31/10/2024 =
-* Wordfence security patch
-* Additional error handler for Stripe payment method.
-* Selecting "Courier" font in Ticket Template is being overridden by "Al Arabiya". [Fixed]
-
-* Wordpress compliance, moved the Freemius SDK to a vendor directory.
-* Shortcode Builder: Initialize "Event" attribute field with 10 most recent events. Type at least 3 characters to search for events.
-* Shortcode Builder: Initialize "Ticket Type" attribute field with 10 most recent ticket types. Type at least 3 characters to search for ticket types.
-
-
-= 3.5.4.5 28/10/2024=
-* New "tickera_track_added_to_cart" hook. Arguments: $ticket_id, $quantity, $cart_content.
-* Ticket type's "Limit check-ins on time basis" executes regardless the status of the option. The issue occurs when the option's limit field is set with a value (any value from 0). [Fixed]
-* Ability to override order details page. Override the includes/templates/page-order.php onto the theme root directory.
-* Updated Freemius to the latest SDK v2.9.0.
-* Freemius SDK patched with PR:730. Patched Freemius SDK v2.9.0.1. Reference PR: https://github.com/Freemius/wordpress-sdk/pull/730/files
-* Ability to insert custom order statuses via "tickera_order_statuses" filter hook. Argument: $order_statuses
-
-= 3.5.4.4 18/10/2024 =
-* Stripe connect add-on compatibility.
-* Remove promotional notification once an affiliated theme is already active. Page: Themes page
-* Ability to use other payment methods (e.g Klarna) within Stripe Checkout Session Form.
-* Bridge for Woocommerce: Callback error on Network activated. [Fixed]
-* Remove "Tickera" Shortcode Builder Button in Tickera > Event > "Event terms and conditions" metabox.
-
-= 3.5.4.3 03/10/2024 =
-* Uncaught Error: Class "Tickera\FS_Admin_Menu_Manager" not found. [Fixed]
-
-= 3.5.4.2 01/10/2024 =
-* Tickera > Ticket Type "Active" toggle not working. [Fixed]
-* Stripe webhook fatal error. [Fixed]
-* Clear out undefined function tc_wizard_get_start_screen_next_step() error appearing during installation wizard.
-* Unable to render quantity selector in Event - Add to cart table. Issue occurs only when running Tickera alongside Bridge for Woocommerce. [Fixed]
-
-= 3.5.4.1 16/09/2024 =
-* Unable to complete checkout with Braintree payment method. [Fixed]
-* Tickera > Events "Active" toggle not working. [Fixed]
-* Custom Form Fields placeholder not properly rendered in cart/checkout pages.
-* Tickera - Add to cart gutenberg block rendering issue. [Fixed]
-
-= 3.5.4.0 13/09/2024 =
-* Custom Form Fields placeholder not properly rendered in cart/checkout pages.
-
-= 3.5.3.9 04/09/2024 =
-* Critical error in the event page. [Fixed]
-
-
+= 3.0 - 29/SEP/2014 =
 ----------------------------------------------------------------------
  - Plugin built from the ground up

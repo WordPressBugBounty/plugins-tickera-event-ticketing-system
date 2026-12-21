@@ -1,0 +1,220 @@
+/* Tickera Events 2026: event editor (Tickets overview, dates and location in the sidebar). */
+
+/* Tickets overview */
+#tc26-tickets .inside { margin: 0; padding: 0; }
+.tc26-tk-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 4px 16px 14px;
+	color: var(--tc-muted, #646970);
+	font-size: 13px;
+}
+.tc26-tk-head .button { flex: none; }
+.tc26-tk-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--tc-line-soft, #f0f0f1); }
+.tc26-tk-list li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto 180px;
+	align-items: center;
+	gap: 6px 18px;
+	margin: 0;
+	padding: 12px 16px;
+	border-bottom: 1px solid var(--tc-line-soft, #f0f0f1);
+}
+.tc26-tk-list li:last-child { border-bottom: 0; }
+.tc26-tk-list li:hover { background: #FAF9FC; }
+body.tc-admin-2026 #wpbody-content .tc26-tk-list a.tc26-tk-name,
+.tc26-tk-list .tc26-tk-name { min-width: 0; font-weight: 600; color: var(--tc-ink, #1d2327) !important; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc26-tk-list a.tc26-tk-name:hover { color: var(--tc-brand, #2271b1) !important; }
+.tc26-tk-st { grid-column: 1; justify-self: start; margin-top: -2px; padding: 1px 8px; border-radius: 20px; background: var(--tc-line-soft, #f0f0f1); color: var(--tc-muted, #646970); font-size: 11px; font-weight: 600; }
+.tc26-tk-price { color: var(--tc-ink, #1d2327); font-variant-numeric: tabular-nums; white-space: nowrap; grid-row: 1; grid-column: 2; }
+.tc26-tk-sold { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; grid-row: 1; grid-column: 3; }
+.tc26-tk-sold b { font-size: 14px; color: var(--tc-ink, #1d2327); }
+.tc26-tk-sold em { font-style: normal; color: var(--tc-muted, #646970); font-size: 12.5px; }
+.tc26-tk .tc26-bar { display: block; flex-basis: 100%; height: 5px; border-radius: 5px; background: var(--tc-line-soft, #f0f0f1); overflow: hidden; margin-top: 3px; }
+.tc26-tk .tc26-bar u { display: block; height: 100%; border-radius: 5px; background: var(--tc-brand, #2271b1); text-decoration: none; }
+.tc26-tk .tc26-bar.hot u { background: #f59e0b; }
+.tc26-tk .tc26-bar.full u { background: var(--tc-cash, #10b981); }
+@media (max-width: 782px) {
+	.tc26-tk-list li { grid-template-columns: minmax(0, 1fr) auto; }
+	.tc26-tk-sold { grid-row: 2; grid-column: 1 / -1; }
+	.tc26-tk-head { flex-wrap: wrap; }
+}
+
+/* Dates (under the content) and location (sidebar) */
+#event_dates-tc-metabox-wrapper .inside br,
+#event_location-tc-metabox-wrapper .inside br { display: none; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field { display: block; margin: 0 0 12px; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field:last-child { margin-bottom: 0; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field > div { display: flex; flex-direction: column; gap: 6px; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field span { font-size: 12px; font-weight: 600; color: var(--tc-ink, #1d2327); }
+#event_dates-tc-metabox-wrapper input.regular-text,
+#event_location-tc-metabox-wrapper input.regular-text { width: 100%; max-width: none; box-sizing: border-box; }
+
+/* Sidebar boxes behave like native Gutenberg panels: full width, no card in a card. */
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .postbox,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .postbox {
+	min-width: 0 !important;
+	width: auto !important;
+	margin: 0 !important;
+	border: 0 !important;
+	border-top: 1px solid #e0e0e0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	background: transparent !important;
+}
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .postbox .inside,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .postbox .inside { padding: 0 16px 16px !important; margin: 0 !important; }
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .postbox .postbox-header,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .postbox .postbox-header,
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .postbox > .hndle,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .postbox > .hndle { border: 0 !important; background: transparent !important; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field { padding-left: 0 !important; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field::before { content: none !important; display: none !important; }
+#event_dates-tc-metabox-wrapper input.regular-text,
+#event_location-tc-metabox-wrapper input.regular-text { min-width: 0; }
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side { padding: 0 !important; }
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .chosen-container,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .chosen-container { min-width: 0 !important; width: 100% !important; max-width: 100%; }
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .chosen-container .chosen-drop,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .chosen-container .chosen-drop { width: 100%; box-sizing: border-box; }
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side select,
+body.tc-admin-2026 .editor-meta-boxes-area.is-side select { max-width: 100%; }
+#event_dates-tc-metabox-wrapper .tc-metabox-field > div { padding-left: 0 !important; }
+
+/* Misc + Ticket quantity limitation: tidy option rows. */
+#event_misc-tc-metabox-wrapper .inside br,
+#limit_level-tc-metabox-wrapper .inside br { display: none; }
+#event_misc-tc-metabox-wrapper .inside label,
+#limit_level-tc-metabox-wrapper .inside > label {
+	display: flex !important;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 10px !important;
+	padding: 0 !important;
+	font-weight: 500 !important;
+	cursor: pointer;
+}
+#event_misc-tc-metabox-wrapper .inside label::before { content: none !important; display: none !important; }
+#event_misc-tc-metabox-wrapper .inside label:last-of-type,
+#limit_level-tc-metabox-wrapper .inside > label:last-of-type { margin-bottom: 0 !important; }
+#limit_level-tc-metabox-wrapper .inside #limit_level { margin-top: 12px; max-width: 220px; }
+#tc26-tickets .tc26-tk-head { padding-top: 0; }
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .postbox label > input[type="radio"],
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .postbox label > input[type="radio"],
+body.tc-admin-2026 .editor-meta-boxes-area.is-side .postbox label > input[type="checkbox"],
+body.tc-admin-2026 .edit-post-meta-boxes-area.is-side .postbox label > input[type="checkbox"] { margin-right: 8px; }
+
+/* Help text under the box title (replaces "?" tooltips) */
+.postbox[id$="-tc-metabox-wrapper"] .inside > p.tc26-ed-help { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: var(--tc-muted, #6B7280); }
+.postbox[id$="-tc-metabox-wrapper"] .inside > p.tc26-ed-help a { color: var(--tc-brand, #6b5f89); }
+.edit-post-meta-boxes-area.is-side .postbox .inside > p.tc26-ed-help,
+.editor-meta-boxes-area.is-side .postbox .inside > p.tc26-ed-help { margin-bottom: 12px; font-size: 12.5px; }
+
+/* Image fields: preview + URL + button */
+.file_url_holder.tc26-img { display: flex; align-items: center; gap: 14px; }
+.file_url_holder.tc26-img > label { display: flex; flex: 1 1 auto; gap: 8px; min-width: 0; margin: 0; }
+.file_url_holder.tc26-img input.file_url { flex: 1 1 auto; min-width: 0; }
+.file_url_holder.tc26-img .file_url_button { flex: none; }
+.tc26-img-prev { position: relative; display: none; flex: none; width: 72px; height: 72px; border: 1px solid var(--s-line, #ECEAF1); border-radius: 12px; background: #fff repeating-conic-gradient(#F3F2F6 0 25%, #fff 0 50%) 50% / 14px 14px; }
+.tc26-img.has-img .tc26-img-prev { display: block; }
+.tc26-img-prev img { width: 100%; height: 100%; object-fit: contain; border-radius: 11px; }
+.tc26-img-clear {
+	position: absolute; top: -8px; right: -8px; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+	border: 1px solid var(--s-line, #ECEAF1); border-radius: 50%; background: #fff; color: #4B4658; font-size: 16px; line-height: 1; cursor: pointer;
+	box-shadow: 0 2px 6px rgba(26, 20, 40, .12);
+}
+.tc26-img-clear:hover { color: #B42318; border-color: #FECACA; }
+.tc26-img-clear:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .45); }
+
+/* Misc: on/off rows with a switch */
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > br { display: none; }
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field {
+	display: flex !important; align-items: center; justify-content: space-between; gap: 16px; margin: 0 !important; padding: 12px 0 !important;
+	border-top: 1px solid var(--s-line-2, #F3F2F6); font-size: 14px; font-weight: 500; color: var(--s-ink, #1A1428); cursor: pointer;
+}
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field:first-of-type { border-top: 0; padding-top: 2px !important; }
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field > input[type="checkbox"] {
+	order: 2; flex: none; position: relative; display: inline-block; width: 38px !important; height: 22px !important; min-width: 38px; margin: 0 !important; padding: 0 !important;
+	border: 0 !important; border-radius: 999px !important; background: #B9B3C8 !important; background-image: none !important; box-shadow: none !important; cursor: pointer;
+	-webkit-appearance: none !important; appearance: none !important; transition: background-color .15s ease;
+}
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field > input[type="checkbox"]::before {
+	content: "" !important; position: absolute; top: 3px; left: 3px; width: 16px !important; height: 16px !important; margin: 0 !important; border-radius: 50%;
+	background: #fff !important; box-shadow: 0 1px 3px rgba(26, 20, 40, .25); transition: left .15s ease; float: none; opacity: 1 !important; transform: none !important;
+}
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field > input[type="checkbox"]::after { display: none !important; }
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field > input[type="checkbox"]:checked { background: var(--s-brand, #6b5f89) !important; }
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field > input[type="checkbox"]:checked::before { left: 19px; }
+body.tc-admin-2026 #event_misc-tc-metabox-wrapper .inside > label.tc-metabox-field > input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .45) !important; }
+
+/* Ticket quantity limitation: two clear choices */
+body.tc-admin-2026 #limit_level-tc-metabox-wrapper .inside > br { display: none; }
+body.tc-admin-2026 #limit_level-tc-metabox-wrapper .inside > label[for^="limit_level_"] {
+	display: flex !important; align-items: center; gap: 10px; margin: 0 0 8px !important; padding: 12px 14px !important;
+	border: 1px solid var(--s-line, #ECEAF1) !important; border-radius: 12px !important; background: #fff !important; font-size: 14px; font-weight: 500; color: var(--s-ink, #1A1428); cursor: pointer;
+	transition: border-color .12s ease, background-color .12s ease;
+}
+body.tc-admin-2026 #limit_level-tc-metabox-wrapper .inside > label[for^="limit_level_"]:hover { border-color: #D9D5E3 !important; }
+body.tc-admin-2026 #limit_level-tc-metabox-wrapper .inside > label[for^="limit_level_"]:has(input:checked) { border-color: rgba(107, 95, 137, .45) !important; background: var(--s-brand-tint, #F2F0F7) !important; font-weight: 600; }
+body.tc-admin-2026 #limit_level-tc-metabox-wrapper .inside > label[for^="limit_level_"] input[type="radio"] { margin: 0 !important; }
+body.tc-admin-2026 #limit_level-tc-metabox-wrapper .inside > input#limit_level { display: block; width: 100%; max-width: 240px; margin-top: 4px; }
+body.tc-admin-2026 .postbox .inside > p.tc26-ed-help br { display: inline !important; }
+
+/* Bare radios and checkboxes in sidebar boxes (Speakers, add-ons), paired with their text by the script. */
+body.tc-admin-2026 .postbox label.tc26-ed-opt { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 0; font-size: 13px; line-height: 1.4; color: var(--s-ink, #1A1428); cursor: pointer; }
+body.tc-admin-2026 .postbox label.tc26-ed-opt > input { flex: none; margin: 0 !important; }
+body.tc-admin-2026 #tc-speakers .inside > label,
+body.tc-admin-2026 #tc-speakers .tc-categories-wrap > label { display: block; margin: 6px 0 4px; font-size: 12px; font-weight: 650; color: var(--s-ink, #1A1428); }
+body.tc-admin-2026 #tc-speakers .tc-categories-wrap { margin-top: 4px; }
+
+/* Dates under the content: start and end side by side. */
+body.tc-admin-2026 #post-body #event_dates-tc-metabox-wrapper .inside,
+body.tc-admin-2026 .edit-post-meta-boxes-area:not(.is-side) #event_dates-tc-metabox-wrapper .inside,
+body.tc-admin-2026 .editor-meta-boxes-area:not(.is-side) #event_dates-tc-metabox-wrapper .inside {
+	display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 0 16px; align-items: end;
+}
+body.tc-admin-2026 #event_dates-tc-metabox-wrapper .inside > p.tc26-ed-help { grid-column: 1 / -1; }
+body.tc-admin-2026 #event_dates-tc-metabox-wrapper .inside > .tc-metabox-field { margin: 0 !important; }
+@media (max-width: 600px) {
+	body.tc-admin-2026 #event_dates-tc-metabox-wrapper .inside { grid-template-columns: minmax(0, 1fr) !important; gap: 12px 0 !important; }
+}
+
+/* Logos in the sidebar: preview on top, then the URL field and button. */
+body.tc-admin-2026 .is-side .file_url_holder.tc26-img,
+body.tc-admin-2026 .metabox-location-side .file_url_holder.tc26-img { flex-direction: column; align-items: stretch; gap: 10px; }
+body.tc-admin-2026 .is-side .file_url_holder.tc26-img .tc26-img-prev,
+body.tc-admin-2026 .metabox-location-side .file_url_holder.tc26-img .tc26-img-prev { width: 100%; height: 120px; }
+body.tc-admin-2026 .is-side .file_url_holder.tc26-img > label,
+body.tc-admin-2026 .metabox-location-side .file_url_holder.tc26-img > label { flex-wrap: wrap; }
+body.tc-admin-2026 .is-side .file_url_holder.tc26-img .file_url_button,
+body.tc-admin-2026 .metabox-location-side .file_url_holder.tc26-img .file_url_button { flex: 1 1 100%; justify-content: center; }
+
+/* Sidebar help: one short line + an info bubble with the full text. */
+body.tc-admin-2026 .postbox .inside { position: relative; }
+body.tc-admin-2026 .postbox .inside > p.tc26-ed-help.tc26-ed-short { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+body.tc-admin-2026 .postbox .inside > p.tc26-ed-short span { flex: 1 1 auto; min-width: 0; }
+body.tc-admin-2026 .postbox button.tc26-ed-info {
+	flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; min-height: 0; margin: 0; padding: 0;
+	border: 1px solid var(--s-line, #ECEAF1); border-radius: 50%; background: #fff; box-shadow: none;
+	color: var(--s-brand, #6b5f89); font: italic 700 11px/1 Georgia, serif; cursor: pointer;
+	transition: background .15s ease, border-color .15s ease;
+}
+body.tc-admin-2026 .postbox button.tc26-ed-info:hover,
+body.tc-admin-2026 .postbox button.tc26-ed-info[aria-expanded="true"] { border-color: var(--s-brand, #6b5f89); background: var(--s-brand-tint, #F2F0F7); }
+body.tc-admin-2026 .postbox button.tc26-ed-info:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(157, 143, 190, .45); }
+body.tc-admin-2026 .postbox .tc26-ed-bubble {
+	position: absolute; z-index: 30; top: 28px; left: 12px; right: 12px; padding: 12px 14px;
+	border: 1px solid var(--s-line, #ECEAF1); border-radius: 12px; background: #fff;
+	box-shadow: 0 14px 34px -12px rgba(26, 20, 40, .3), 0 2px 6px rgba(26, 20, 40, .06);
+	font-size: 12.5px; line-height: 1.55; color: var(--s-ink, #1A1428);
+}
+body.tc-admin-2026 .postbox .tc26-ed-bubble[hidden] { display: none; }
+body.tc-admin-2026 .postbox .tc26-ed-bubble::before {
+	content: ""; position: absolute; top: -6px; right: 10px; width: 10px; height: 10px;
+	border-top: 1px solid var(--s-line, #ECEAF1); border-left: 1px solid var(--s-line, #ECEAF1); background: #fff; transform: rotate(45deg);
+}
+body.tc-admin-2026 .postbox .tc26-ed-bubble a { color: var(--s-brand, #6b5f89); }
+body.tc-admin-2026 .postbox .tc26-ed-bubble br { display: inline !important; }

@@ -94,7 +94,7 @@ if ( isset( $tickera_settings[ 'force_login' ] ) && 'yes' == $tickera_settings[ 
         $tickera_subtotal_value = 0;
 
         ?>
-        <form id="tickera_cart" method="post" class="tickera" name="tickera_cart" action="<?php echo esc_url( admin_url('admin-post.php') ); ?>">
+        <form id="tickera_cart" method="post" class="tickera" name="tickera_cart" action="<?php echo esc_url( $tc->get_cart_slug( true ) ); ?>">
             <div class="tc-cart-form-inner">
                 <input type="hidden" name="action" value="tickera_cart">
                 <input type="hidden" name="cart_action" id="cart_action" value="update_cart"/>

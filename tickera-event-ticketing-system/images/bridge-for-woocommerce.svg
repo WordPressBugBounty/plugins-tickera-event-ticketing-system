@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="Bridge for WooCommerce">
+	<defs><linearGradient id="bg-bridge" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0F0A1F"/><stop offset="1" stop-color="#1c1430"/></linearGradient></defs>
+	<rect width="100" height="100" rx="14" fill="url(#bg-bridge)"/>
+
+	<!-- Cart handle/receipt line -->
+	<path d="M14 24 L22 24 L28 58 H66"
+		stroke="rgba(255,255,255,0.55)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+	<!-- Cart basket top edge -->
+	<path d="M26 36 H76 L70 58"
+		stroke="rgba(255,255,255,0.55)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+	<!-- Cart wheels -->
+	<circle cx="34" cy="68" r="4" stroke="rgba(255,255,255,0.55)" stroke-width="2" fill="none"/>
+	<circle cx="60" cy="68" r="4" stroke="rgba(255,255,255,0.55)" stroke-width="2" fill="none"/>
+
+	<!-- Ticket inside the basket — the cart payload -->
+	<rect x="30" y="40" width="44" height="14" rx="2.5" fill="#FFDF3B"/>
+	<!-- Perforated tear line down middle -->
+	<line x1="52" y1="42" x2="52" y2="52" stroke="#0F0A1F" stroke-width="0.9" stroke-dasharray="1.4 1.4"/>
+	<!-- Small barcode-style ticks on left half of ticket -->
+	<g fill="#0F0A1F">
+		<rect x="34" y="44" width="1.4" height="6"/>
+		<rect x="37" y="44" width="0.8" height="6"/>
+		<rect x="39.5" y="44" width="1.4" height="6"/>
+		<rect x="43" y="44" width="0.8" height="6"/>
+		<rect x="45.5" y="44" width="1.4" height="6"/>
+	</g></svg>

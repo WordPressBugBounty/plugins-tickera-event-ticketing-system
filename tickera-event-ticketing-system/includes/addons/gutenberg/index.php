@@ -572,14 +572,16 @@ if ( ! class_exists( '\Tickera\Addons\TC_tc_gutentick' ) ) {
                 }
             }
 
-            $event = new \Tickera\TC_Event( (int) $post->ID );
-            $event_ticket_types = $event->get_event_ticket_types();
-
             /*
              * Show notices in event gutenberg.
+             * Only the event editor has a current post here; the Site Editor and
+             * Customizer fire enqueue_block_editor_assets with a null $post.
              * @since 3.5.1.2
              */
             if ( $post && isset( $post->post_type ) && 'tc_events' == $post->post_type ) {
+
+                $event = new \Tickera\TC_Event( (int) $post->ID );
+                $event_ticket_types = $event->get_event_ticket_types();
 
                 $creation_messages = TC_Better_Events::get_creation_messages();
 
@@ -613,7 +615,18 @@ if ( ! class_exists( '\Tickera\Addons\TC_tc_gutentick' ) ) {
              */
             $wp_scripts = wp_scripts();
             $wp_scripts->remove( 'wp-tinymce' );
-            wp_register_tinymce_scripts( $wp_scripts, true );
+
+            /*
+             * WP 7.2 always registers TinyMCE uncompressed and deprecated the
+             * $force_uncompressed argument, so only pass it on older versions.
+             * "7.2-alpha" so 7.2 betas/RCs are matched too.
+             */
+            if ( version_compare( $wp_version, '7.2-alpha', '>=' ) ) {
+                wp_register_tinymce_scripts( $wp_scripts );
+
+            } else {
+                wp_register_tinymce_scripts( $wp_scripts, true );
+            }
 
             if ( tickera_apply_filters( 'tickera_bridge_for_woocommerce_is_active', false ) == false ) {
 

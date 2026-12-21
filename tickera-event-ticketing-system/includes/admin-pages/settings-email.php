@@ -25,6 +25,9 @@ if ( isset( $_POST[ 'save_tc_settings' ] ) ) {
                     ? tickera_sanitize_array( wp_unslash( $_POST[ 'tickera_email_setting' ] ), true ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- $_POST variable is being sanitized by tickera_sanitize_array.
                     : [];
 
+            $tickera_email_settings_screen = new \Tickera\TC_Settings_Email();
+            $tickera_email_settings = tickera_keep_settings_not_shown( $tickera_email_settings, get_option( 'tickera_email_setting', [] ), $tickera_email_settings_screen->get_settings_email_fields(), $tickera_email_settings_screen->get_settings_email_sections() );
+
             update_option( 'tickera_email_setting', $tickera_email_settings );
             $wp_rewrite->flush_rules();
             $tickera_action_message = __( 'Settings data has been successfully saved.', 'tickera-event-ticketing-system' );

@@ -48,23 +48,40 @@ jQuery( document ).ready( function() {
                         barcode_status.addClass( 'error' );//add status css class
                     } else {
 
+                        var scan_data = {
+                            action: 'check_in_barcode', //action
+                            api_key: jQuery( '#api_key' ).val(), //api key field value
+                            barcode: barcode_input_field.val(), //barcode input value
+                            nonce: tc_barcode_reader_vars.ajaxNonce
+                        };
+
+                        // Optional: the date of a recurring event to check in for (Recurring Events add-on).
+                        if ( jQuery( '#tc_barcode_occurrence' ).length && jQuery( '#tc_barcode_occurrence' ).val() ) {
+                            scan_data.occurrence = jQuery( '#tc_barcode_occurrence' ).val();
+                        }
+
                         jQuery.post(
                             tc_barcode_reader_vars.admin_ajax_url, //wp ajax url
-                            {
-                                action: 'check_in_barcode', //action
-                                api_key: jQuery( '#api_key' ).val(), //api key field value
-                                barcode: barcode_input_field.val(), //barcode input value
-                                nonce: tc_barcode_reader_vars.ajaxNonce
-                            },
+                            scan_data,
                             function( data, textStatus, jqXHR )
                             {
+                                // A refusal can come with the reason: { code: 2, message: '...' }
+                                var reason = ( data && 'object' === typeof data && data.message ) ? String( data.message ) : '';
+                                if ( data && 'object' === typeof data && 'code' in data ) {
+                                    data = data.code;
+                                }
+
                                 if ( parseFloat( data ) == 1 ) {//means OK
                                     barcode_status.html( tc_barcode_reader_vars.message_barcode_status_success );
                                     barcode_status.removeAttr( "class" );//remove all element classes
                                     barcode_status.addClass( 'barcode_status' );//add standard css class for the barcode status message
                                     barcode_status.addClass( 'success' );//add status css class
                                 } else if ( parseFloat( data ) == 2 ) {//means ERROR
-                                    barcode_status.html( tc_barcode_reader_vars.message_barcode_status_error );
+                                    if ( reason ) {
+                                        barcode_status.text( reason );
+                                    } else {
+                                        barcode_status.html( tc_barcode_reader_vars.message_barcode_status_error );
+                                    }
                                     barcode_status.removeAttr( "class" );//remove all element classes
                                     barcode_status.addClass( 'barcode_status' );//add standard css class for the barcode status message
                                     barcode_status.addClass( 'error' );//add status css class

@@ -34,7 +34,7 @@ global $tc;
                 <div class="tc-setting-wrap">
                     <div class="tc-setting-label"><label for="tc_select_currency_symbol"><?php esc_html_e( 'Currency Symbol', 'tickera-event-ticketing-system' ); ?></label></div>
                     <div class="tc-setting-field">
-                        <input type="text" id="tc_select_currency_symbol" name="currency_symbol" class="tc_currency_symbol" value="<?php echo esc_attr( isset( $tickera_general_settings[ 'currency_symbol' ] ) ? $tickera_general_settings[ 'currency_symbol' ] : '$' ) ?>"/>
+                        <input type="text" id="tc_select_currency_symbol" name="currency_symbol" class="tc_currency_symbol" value="<?php echo esc_attr( isset( $tickera_general_settings[ 'currency_symbol' ] ) ? $tickera_general_settings[ 'currency_symbol' ] : '' ) ?>" placeholder="<?php echo esc_attr( tickera_currency_symbol_for( tickera_store_currency_code() ) ); ?>"/>
                     </div><!-- .tc-setting-field -->
                 </div><!-- .tc-setting-wrap -->
                 <div class="tc-setting-wrap">
@@ -42,7 +42,7 @@ global $tc;
                     <div class="tc-setting-field">
                         <?php
                         $checked = ( isset( $tickera_general_settings[ 'currency_position' ] ) ) ? $tickera_general_settings[ 'currency_position' ] : 'pre_nospace';
-                        $symbol = ( isset( $tickera_general_settings[ 'currency_symbol' ] ) && $tickera_general_settings[ 'currency_symbol' ] != '' ? $tickera_general_settings[ 'currency_symbol' ] : ( isset( $tickera_general_settings[ 'currencies' ] ) ? $tickera_general_settings[ 'currencies' ] : '$' ) );
+                        $symbol = tickera_shown_currency();
                         ?>
                         <select name="currency_position" class="tc_currency_position">
                             <option value="pre_space" <?php selected( $checked, 'pre_space', true ); ?>><?php echo esc_html( $symbol . ' 10' ); ?></option>

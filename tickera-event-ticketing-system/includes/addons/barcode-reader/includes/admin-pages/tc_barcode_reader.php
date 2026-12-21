@@ -44,6 +44,13 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly  ?>
                     </tr>
                     </tbody>
                 </table>
+                <?php
+                /**
+                 * More scanner fields after the API key (e.g. the date of a recurring event).
+                 * Elements with the class "tc-barcode-extra" are placed next to the key.
+                 */
+                tickera_do_action( 'tickera_barcode_reader_fields' );
+                ?>
             </form>
         <?php } ?>
     </div>

@@ -303,7 +303,7 @@
         // image even when the off-canvas (onion) view is active.
         var thumbnail = (typeof this.snapshotThumbnail === 'function')
             ? this.snapshotThumbnail()
-            : this.canvas.toDataURL({ format: 'png', quality: 0.8, multiplier: 0.5 });
+            : this.canvas.toDataURL({ format: 'png', multiplier: Math.max(1, Math.min(6, 1200 / (this.canvas.getWidth() || 1200))) });
         
         // Send to server
         $.ajax({
