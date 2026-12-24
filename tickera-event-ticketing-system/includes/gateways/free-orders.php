@@ -51,6 +51,18 @@ if ( ! class_exists( '\Tickera\Gateway\TC_Gateway_Free_Orders' ) ) {
 
             global $tc;
 
+            /*
+             * Never take the cached checkout total on trust: only a cart whose current contents
+             * add up to exactly zero may be processed by the Free Orders gateway.
+             */
+            $total = tickera_recalculate_cart_totals( $cart );
+
+            if ( false === $total || round( $total, 2 ) != 0 ) {
+                $tc->checkout_error = true;
+                $tc->session->set( 'tc_gateway_error', __( 'Sorry, something went wrong.', 'tickera-event-ticketing-system' ) );
+                tickera_redirect( $tc->get_payment_slug( true ), true );
+            }
+
             tickera_final_cart_check( $cart );
             $this->save_cart_info();
             $order_id = $tc->generate_order_id();

@@ -173,9 +173,11 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 				}
 			}
 			$order_id = (int) wp_get_post_parent_id( $id );
+			$cart     = $order_id ? get_post_meta( $order_id, 'tc_cart_info', true ) : array();
+			$buyer    = ( is_array( $cart ) && isset( $cart['buyer_data'] ) && is_array( $cart['buyer_data'] ) ) ? $cart['buyer_data'] : array();
 			$order    = null;
 			if ( $order_id ) {
-				$order = self::order_data( $order_id, null, get_post_meta( $order_id, 'tc_cart_info', true ), array(), array(), tickera_get_order_statuses(), get_post_status( $order_id ) );
+				$order = self::order_data( $order_id, null, $cart, array(), $buyer, tickera_get_order_statuses(), get_post_status( $order_id ) );
 			}
 			$checks = get_post_meta( $id, 'tc_checkins', true );
 			$checks = is_array( $checks ) ? array_values( array_filter( $checks, 'is_array' ) ) : array();
@@ -199,7 +201,7 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 			/** This filter is documented below in attendee_data(). */
 			$ev_dt = (string) apply_filters( 'tickera_ticket_instance_event_date', (string) $ev_dt, (int) $id, (int) $event_id );
 			self::$rows[ $id ] = array(
-				'name'    => trim( self::plain( $first . ' ' . $last ) ),
+				'name'    => self::attendee_name( $first . ' ' . $last, $order ),
 				'email'   => (string) get_post_meta( $id, 'owner_email', true ),
 				'code'    => (string) get_post_meta( $id, 'ticket_code', true ),
 				'type'    => $type_id ? self::plain( get_the_title( $type_id ) ) : '',
@@ -468,11 +470,12 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 				}
 			}
 
-			$name = trim( ( isset( $d->first_name ) ? $d->first_name : '' ) . ' ' . ( isset( $d->last_name ) ? $d->last_name : '' ) );
+			$order_data = self::order_data( $order_id, $order, $cart, $pay, $buyer, $statuses, $o_status );
+			$name       = self::attendee_name( ( isset( $d->first_name ) ? $d->first_name : '' ) . ' ' . ( isset( $d->last_name ) ? $d->last_name : '' ), $order_data );
 
 			return array(
 				'id'         => $id,
-				'name'       => $name ? self::plain( $name ) : __( 'Unnamed attendee', 'tickera-event-ticketing-system' ),
+				'name'       => $name ? $name : __( 'Unnamed attendee', 'tickera-event-ticketing-system' ),
 				'email'      => isset( $d->owner_email ) ? $d->owner_email : '',
 				'code'       => isset( $d->ticket_code ) ? $d->ticket_code : '',
 				'type'       => $type_id ? self::plain( get_the_title( $type_id ) ) : '',
@@ -480,7 +483,7 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 				'event_date' => $event_dt ? tickera_format_date( strtotime( $event_dt ), false, false ) : '',
 				'event_link' => $event_id ? get_edit_post_link( $event_id, 'raw' ) : '',
 				'location'   => $event_id ? self::plain( (string) get_post_meta( $event_id, 'event_location', true ) ) : '',
-				'order'      => self::order_data( $order_id, $order, $cart, $pay, $buyer, $statuses, $o_status ),
+				'order'      => $order_data,
 				'answers'    => array_values( array_map( function ( $a ) {
 					$v = is_array( $a ) && isset( $a[1] ) ? $a[1] : '';
 					return array( wp_strip_all_tags( is_array( $a ) && isset( $a[0] ) ? $a[0] : '' ), wp_strip_all_tags( is_array( $v ) ? implode( ', ', $v ) : (string) $v ) );
@@ -491,6 +494,23 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 				'edit'       => get_edit_post_link( $id, 'raw' ),
 				'can_checkin' => current_user_can( 'edit_post', $id ),
 			);
+		}
+
+		/**
+		 * Name shown for a ticket: the attendee's first and last name from the ticket. When the
+		 * ticket has no name of its own (the checkout collected only the buyer's details), the
+		 * buyer's name, as the old list showed it. Empty when neither is known.
+		 *
+		 * @param string     $attendee First name and last name from the ticket meta.
+		 * @param array|null $order    Order data from order_data(), or null.
+		 * @return string
+		 */
+		private static function attendee_name( $attendee, $order ) {
+			$name = trim( self::plain( $attendee ) );
+			if ( '' === $name && is_array( $order ) && isset( $order['buyer'] ) ) {
+				$name = trim( self::plain( $order['buyer'] ) );
+			}
+			return $name;
 		}
 
 		private static function plain( $s ) {

@@ -61,7 +61,7 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Events' ) ) {
                 add_filter( 'post_row_actions', array( $this, 'duplicate_event_action' ), 10, 2 );
             }
 
-            add_action( 'admin_action_tc_duplicate_event_as_draft', '\Tickera\Addons\TC_Better_Events::tc_duplicate_event_as_draft' );
+            add_action( 'admin_action_tc_duplicate_event_as_draft', array( __CLASS__, 'tc_duplicate_event_action_handler' ) );
             add_action( 'pre_get_posts', '\Tickera\Addons\TC_Better_Events::tc_maybe_hide_events' );
             add_action( 'pre_get_posts', array( $this, 'tc_sort_end_start_date_columns' ) );
         }
@@ -124,6 +124,35 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Events' ) ) {
             return $query;
         }
 
+        /**
+         * Handles the Duplicate row action request (admin.php?action=tc_duplicate_event_as_draft&post=ID).
+         * The nonce, the user capabilities, the edit permission on the source post and the source
+         * post type are checked here before the event is duplicated.
+         */
+        public static function tc_duplicate_event_action_handler() {
+
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is verified right below.
+            $post_id = isset( $_REQUEST[ 'post' ] ) ? absint( wp_unslash( $_REQUEST[ 'post' ] ) ) : 0;
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is verified right below.
+            $nonce = isset( $_REQUEST[ 'tc_duplicate_event_nonce' ] ) ? sanitize_text_field( wp_unslash( $_REQUEST[ 'tc_duplicate_event_nonce' ] ) ) : '';
+
+            if ( ! $post_id || ! wp_verify_nonce( $nonce, 'tc_duplicate_event_as_draft_' . $post_id ) ) {
+                wp_die( esc_html__( 'The link you followed has expired.', 'tickera-event-ticketing-system' ), '', [ 'response' => 403 ] );
+            }
+
+            if ( ! current_user_can( 'publish_tc_events' ) || ! current_user_can( 'edit_post', $post_id ) ) {
+                wp_die( esc_html__( 'Sorry, you are not allowed to duplicate this event.', 'tickera-event-ticketing-system' ), '', [ 'response' => 403 ] );
+            }
+
+            $post = get_post( $post_id );
+
+            if ( ! $post || 'tc_events' !== $post->post_type ) {
+                wp_die( esc_html__( 'No event to duplicate has been supplied!', 'tickera-event-ticketing-system' ), '', [ 'response' => 404 ] );
+            }
+
+            self::tc_duplicate_event_as_draft( $post_id );
+        }
+
         public static function tc_duplicate_event_as_draft( $post_id = false, $duplicate_title_extension = ' [duplicate]', $caller = 'standard', $caller_id = false, $old_caller_id = false, $redirect = true ) {
 
             if ( $post_id !== false ) {
@@ -140,6 +169,10 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Events' ) ) {
 
             // And all the original post data then
             $post = get_post( $post_id );
+
+            if ( ! $post || 'tc_events' !== $post->post_type ) {
+                wp_die( esc_html__( 'No event to duplicate has been supplied!', 'tickera-event-ticketing-system' ) );
+            }
 
             /*
              * If you don't want current user to be the new post author,
@@ -231,11 +264,11 @@ if ( ! class_exists( '\Tickera\Addons\TC_Better_Events' ) ) {
 
                 unset( $actions[ 'inline hide-if-no-js' ] );
 
-                $duplicate_url = add_query_arg( [
+                $duplicate_url = wp_nonce_url( add_query_arg( [
                     'post_type' => 'tc_events',
                     'action'    => 'tc_duplicate_event_as_draft',
                     'post'      => (int) $post->ID
-                ], admin_url( 'edit.php' ) );
+                ], admin_url( 'edit.php' ) ), 'tc_duplicate_event_as_draft_' . (int) $post->ID, 'tc_duplicate_event_nonce' );
 
                 $actions[ 'duplicate' ] = '<a href="' . esc_url( $duplicate_url ) . '" title="' . esc_attr( __( 'Duplicate this Event', 'tickera-event-ticketing-system' ) ) . '" rel="permalink">' . esc_html__( 'Duplicate', 'tickera-event-ticketing-system' ) . '</a>';
             }

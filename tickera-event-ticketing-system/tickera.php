@@ -6,7 +6,7 @@
  * Description: Sell tickets and manage event registration on your site - PDF tickets, QR/Barcode check-in, and seamless ticket sales for WordPress.
  * Author: Tickera.com
  * Author URI: https://tickera.com/
- * Version: 4.0.0.0
+ * Version: 4.0.0.1
  * Text Domain: tickera-event-ticketing-system
  * Domain Path: /languages/
  * License: GPLv2 or later
@@ -29,7 +29,7 @@ if ( !defined( 'TICKERA_OCCURRENCE_HOOKS' ) ) {
 require_once __DIR__ . '/includes/white-label.php';
 if ( !class_exists( '\\Tickera\\TC' ) ) {
     class TC {
-        var $version = '4.0.0.0';
+        var $version = '4.0.0.1';
 
         var $title = 'Tickera';
 

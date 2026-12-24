@@ -591,6 +591,11 @@ body.tc-front-2026 .inner-wrap:has(.tc_quantity_selector) {
 	overflow: hidden;
 	background: var(--tcf-surface);
 }
+/* A line with a fixed quantity (a seat, a repeating date) has no stepper buttons:
+   hide the empty pill and let the count show on its own. */
+body.tc-front-2026 table.tickera_table td.ticket-quantity .inner-wrap:has(.tc_quantity_selector):not(:has(.tickera_button)) {
+	display: none !important;
+}
 body.tc-front-2026 input.tickera_button.minus,
 body.tc-front-2026 input.tickera_button.plus {
 	width: 38px !important;
@@ -1101,6 +1106,11 @@ body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap { display: fl
 body.tc-front-2026 .tc-form-ticket-fields-wrap > h2,
 body.tc-front-2026 .tc-form-ticket-fields-wrap .owner-info-wrap { float: none !important; clear: both; width: auto !important; }
 
+/* A card Tickera hides (tc-hidden: no visible attendee fields) must stay hidden: the card rules
+   above set display on the same element and would otherwise reveal an empty card whose only
+   content is the ticket title and the "Attendee Info" heading. */
+body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap.tc-hidden { display: none; }
+
 /* Payment step: each gateway is a selectable card, the action sits inside it. */
 body.tc-front-2026 .tickera-payment-gateways {
 	margin: 16px 0 0;
@@ -1504,6 +1514,7 @@ body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap :i
 	display: block;
 	width: 100% !important;
 	max-width: none;
+	float: none;
 	margin: 0;
 }
 body.tc-front-2026 :is(.tickera_buyer_info, .tickera_owner_info) .fields-wrap textarea { min-height: 96px; }

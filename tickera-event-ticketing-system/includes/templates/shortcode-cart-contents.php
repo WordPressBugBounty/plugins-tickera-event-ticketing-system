@@ -559,7 +559,7 @@ if ( isset( $tickera_settings[ 'force_login' ] ) && 'yes' == $tickera_settings[ 
                                     $tickera_owner_form = new \Tickera\TC_Cart_Form( $tickera_ticket_type );
                                     $tickera_owner_form_fields = $tickera_owner_form->get_owner_info_fields( $tickera_ticket_type );
                                     ?>
-                                    <div class="tc-form-ticket-fields-wrap">
+                                    <div class="tc-form-ticket-fields-wrap tc-hidden">
                                         <?php for ( $tickera_i = 1; $tickera_i <= $tickera_ordered_count; $tickera_i++ ) {
                                             $tickera_owner_index = $tickera_i - 1;
                                             ?>

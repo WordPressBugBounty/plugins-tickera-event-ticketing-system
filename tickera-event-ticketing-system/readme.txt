@@ -3,7 +3,7 @@ Contributors: tickera, freemius
 Tags: sell tickets, ticket sales, event tickets, event registration, check-in
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 4.0.0.0
+Stable tag: 4.0.0.1
 Requires PHP: 7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -133,6 +133,9 @@ No. Events, ticket types, orders, tickets, check-ins and settings stay as they a
 
 == Upgrade Notice ==
 
+= 4.0.0.1 =
+Security and checkout fixes. Update recommended.
+
 = 4.0.0.0 =
 A new admin, Analytics, a Get started page, four more front-end styles and support for the Recurring Events add-on. Your events, tickets, orders and settings stay as they are. Please also update your Tickera add-ons.
 
@@ -143,6 +146,15 @@ Removes the "Powered by Tickera" credit from tickets.
 Introduces the new drag & drop Ticket Designer, unlimited ticket designs and selectable front-end themes. If you sell tickets through WooCommerce, please also update Bridge for WooCommerce to 1.7.5 or higher.
 
 == Changelog ==
+
+= 4.0.0.1 =
+* Security: the payment step now adds up the cart again from the cart itself before it picks the payment gateway. A cart changed after the payment page was shown could go through Free Orders, or with the earlier total. Such an order is now stopped with "Sorry, something went wrong." and the buyer is sent back to the payment page.
+* Security: duplicating an event now checks the security token, the user's permission to manage and edit the event, and that the post is an event, before anything is copied.
+* Fixed: Attendees & Tickets showed "Unnamed attendee" for a ticket without an attendee name of its own (for example when the checkout asks only for buyer details). The list and the attendee drawer show the buyer's name again, as before 4.0.
+* Fixed (4.0 front-end styles, classic WooCommerce checkout): the attendee First Name, Last Name and Custom Forms fields could not be clicked, and the hidden attendee card was shown.
+* Fixed (Bridge for WooCommerce, classic checkout): an empty Buyer Info section was printed when the order has no buyer fields.
+* Fixed: with "Show attendee fields" off, the cart showed an empty attendee card under Buyer Info.
+* Fixed: a seat in the cart showed an empty quantity circle under its count.
 
 = 4.0.0.0 =
 * Fixed (2026 front end): the admin notice on an event page ("you have associated ticket types... but you don't show them") broke into narrow columns and sat at the page's left edge; it is now one readable card in the content column. The payment confirmation card is centred in the content column too. On the cart, a Custom Forms field that starts a new row after a row of fields was one twelfth wide (e.g. "Mo / bile"); it now keeps its width. The age confirmation checkbox has the same spacing and look as the terms checkbox instead of sitting against the last attendee card.

@@ -1,10 +1,18 @@
 <?php
-if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly ?>
+if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+
+$tickera_buyer_form = new \Tickera\TC_Cart_Form();
+$tickera_buyer_form_fields = $tickera_buyer_form->get_buyer_info_fields();
+
+// Print no section at all when there are no buyer fields to show: Bridge for WooCommerce removes
+// the standard buyer fields because WooCommerce collects them, and with no Buyer Form configured
+// either there is nothing inside. An empty wrapper styled as a card is all it would render.
+if ( empty( $tickera_buyer_form_fields ) ) {
+    return;
+}
+?>
 <div class="tickera_buyer_info info_section">
     <?php
-    $tickera_buyer_form = new \Tickera\TC_Cart_Form();
-    $tickera_buyer_form_fields = $tickera_buyer_form->get_buyer_info_fields();
-
     foreach ( $tickera_buyer_form_fields as $tickera_field ) {
 
         if ( 'function' == $tickera_field[ 'field_type' ] ) {

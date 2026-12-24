@@ -5757,4 +5757,74 @@ if ( ! function_exists( 'tickera_api_keys_early_actions' ) ) {
     }
 }
 
+if ( ! function_exists( 'tickera_recalculate_cart_totals' ) ) {
+
+    /**
+     * Recalculate the cart totals (subtotal, discount, fees, tax and final total) from the given
+     * cart contents and store them in the session. Runs the same hooks the cart and payment
+     * summary use, so ticket fees, taxes, discount codes and add-on total filters apply as usual.
+     *
+     * @param array $cart_contents Ticket type ID => quantity.
+     * @return float|false Fresh final total, or false when the cart contents can not be priced.
+     */
+    function tickera_recalculate_cart_totals( $cart_contents ) {
+
+        global $tc, $tickera_total_fees, $tickera_tax_value, $tickera_subtotal_value;
+
+        if ( ! is_array( $cart_contents ) || empty( $cart_contents ) ) {
+            return false;
+        }
+
+        $contents = [];
+        $subtotal = 0;
+
+        foreach ( $cart_contents as $ticket_type_id => $quantity ) {
+
+            $ticket_type_id = absint( $ticket_type_id );
+            $quantity = absint( $quantity );
+
+            if ( ! $ticket_type_id || ! $quantity || ! in_array( get_post_type( $ticket_type_id ), [ 'tc_tickets', 'product' ], true ) ) {
+                return false;
+            }
+
+            $contents[ $ticket_type_id ] = $quantity;
+            $subtotal = $subtotal + ( (float) tickera_get_ticket_price( $ticket_type_id ) * $quantity );
+        }
+
+        $tickera_total_fees = 0;
+        $tickera_tax_value = 0;
+        $tickera_subtotal_value = 0;
+
+        /*
+         * These hooks print the fee and tax summary rows when the cart or payment summary is
+         * displayed. Buffer their output, only the values they store in the session are needed.
+         */
+        ob_start();
+
+        foreach ( $contents as $ticket_type_id => $quantity ) {
+
+            $tickera_subtotal_value = $tickera_subtotal_value + ( (float) tickera_get_ticket_price( $ticket_type_id ) * $quantity );
+            tickera_do_action( 'tickera_cart_col_value_before_total_price', $ticket_type_id, $quantity, tickera_get_ticket_price( $ticket_type_id ) );
+        }
+
+        $discount_code = $tc->session->get( 'tc_discount_code' );
+        $tickera_discount = new \Tickera\TC_Discounts();
+        $tickera_discount->discounted_cart_total( $subtotal, $discount_code ? sanitize_text_field( $discount_code ) : '' );
+
+        tickera_do_action( 'tickera_cart_col_value_before_total_price_subtotal', tickera_apply_filters( 'tickera_cart_subtotal', $subtotal ) );
+        tickera_do_action( 'tickera_cart_col_value_before_total_price_discount', tickera_apply_filters( 'tickera_cart_discount', 0 ) );
+        tickera_do_action( 'tickera_cart_col_value_before_total_price_total', tickera_apply_filters( 'tickera_cart_total', $subtotal ) );
+        $total = (float) tickera_apply_filters( 'tickera_cart_total', $subtotal );
+
+        ob_end_clean();
+
+        $session = $tc->session->get();
+        $session[ 'cart_info' ][ 'total' ] = $total;
+        $tc->session->set( 'cart_info', $session[ 'cart_info' ] );
+        $tc->session->set( 'tc_cart_total', $total );
+
+        return $total;
+    }
+}
+
 add_action( 'admin_init', 'tickera_api_keys_early_actions' );

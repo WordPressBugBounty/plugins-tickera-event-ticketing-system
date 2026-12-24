@@ -12,9 +12,18 @@ if ( is_admin() || isset( $_POST[ 'action' ] ) && 'heartbeat' == sanitize_text_f
     $tickera_cart_contents = $tc->get_cart_cookie();
 
     $tickera_session = $tc->session->get();
-    $tickera_cart_total = isset( $tickera_session[ 'tc_cart_total' ] ) ? (float) $tickera_session[ 'tc_cart_total' ] : null;
+    $tickera_session_cart_total = isset( $tickera_session[ 'tc_cart_total' ] ) ? (float) $tickera_session[ 'tc_cart_total' ] : null;
 
-    if ( is_null( $tickera_cart_total ) ) {
+    /*
+     * Recalculate the totals from the cart contents in the cookie. The session holds the totals
+     * from the last time the cart or payment page was rendered; the cart cookie can change after
+     * that, so cached totals can not decide the gateway or the amount of the order.
+     */
+    $tickera_cart_total = ! empty( $tickera_cart_contents ) ? tickera_recalculate_cart_totals( $tickera_cart_contents ) : false;
+
+    if ( is_null( $tickera_session_cart_total )
+        || false === $tickera_cart_total
+        || round( $tickera_session_cart_total, 2 ) != round( $tickera_cart_total, 2 ) ) {
         $tc->checkout_error = true;
         $tc->session->set( 'tc_cart_errors', __( 'Sorry, something went wrong.', 'tickera-event-ticketing-system' ) );
         tickera_redirect( $tc->get_payment_slug( true ), true );
