@@ -6,7 +6,7 @@
  * Description: Sell tickets and manage event registration on your site - PDF tickets, QR/Barcode check-in, and seamless ticket sales for WordPress.
  * Author: Tickera.com
  * Author URI: https://tickera.com/
- * Version: 4.0.0.1
+ * Version: 4.0.0.2
  * Text Domain: tickera-event-ticketing-system
  * Domain Path: /languages/
  * License: GPLv2 or later
@@ -29,7 +29,7 @@ if ( !defined( 'TICKERA_OCCURRENCE_HOOKS' ) ) {
 require_once __DIR__ . '/includes/white-label.php';
 if ( !class_exists( '\\Tickera\\TC' ) ) {
     class TC {
-        var $version = '4.0.0.1';
+        var $version = '4.0.0.2';
 
         var $title = 'Tickera';
 
@@ -1741,6 +1741,11 @@ if ( !class_exists( '\\Tickera\\TC' ) ) {
          * Generate downloadable ticket pdf in Admin.
          */
         function generate_pdf_ticket() {
+            // admin-ajax.php fires admin_init for signed-out visitors as well, so the preview needs
+            // its own permission check: only a user who manages ticket templates may render one.
+            if ( !current_user_can( 'manage_options' ) && !current_user_can( 'manage_ticket_templates_cap' ) ) {
+                return;
+            }
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin ticket template preview routing is read-only and permission-gated by the admin page.
             if ( isset( $_GET['action'] ) && 'preview' == sanitize_text_field( wp_unslash( $_GET['action'] ) ) && isset( $_GET['page'] ) && 'tc_ticket_templates' == sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) {
                 // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Template preview ID is read from the admin preview request.

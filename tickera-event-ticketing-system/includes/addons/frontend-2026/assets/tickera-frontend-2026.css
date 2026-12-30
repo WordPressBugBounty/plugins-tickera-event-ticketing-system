@@ -1059,6 +1059,10 @@ body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap {
 	background: var(--tcf-surface);
 	box-shadow: var(--tcf-shadow);
 }
+/* The populated attendee card also owns the gap below it, the same 24px rhythm it has above it.
+   Without it the next checkout element (order review heading, terms, the checkout button) is
+   drawn against the card's bottom edge on any theme that gives its own headings no top margin. */
+body.tc-front-2026 .tickera_owner_info .tc-form-ticket-fields-wrap { margin-bottom: 24px; }
 body.tc-front-2026 .tickera_owner_info { margin-top: 0; }
 body.tc-front-2026 .tickera_buyer_info > h3,
 body.tc-front-2026 .tc-form-ticket-fields-wrap > h2 {

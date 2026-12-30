@@ -1048,6 +1048,7 @@ if ( ! class_exists( '\Tickera\TC_Checkin_API' ) ) {
 
                 \Tickera\TC_Ticket_Instance::sort_attendance_records( $new_checkins );
                 update_post_meta( $ticket_id, 'tc_checkins', $new_checkins );
+                tickera_checked_in_flag_sync( $ticket_id, $new_checkins );
 
                 tickera_do_action( 'tickera_after_checkin_array_update' );
 

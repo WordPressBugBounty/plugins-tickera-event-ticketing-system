@@ -1373,6 +1373,219 @@ if ( ! function_exists( 'tickera_get_event_tickets_count_sold' ) ) {
 }
 
 /**
+ * Ticket types of many events, in one query.
+ *
+ * The same lookup TC_Event::get_event_ticket_types() does with its defaults: every tc_tickets
+ * post whose event_name meta is one of these events, any status WordPress includes in "any"
+ * (all but trash, auto-draft and inherit), ordered by menu_order.
+ *
+ * Returns null when an add-on filters that lookup (Bridge for WooCommerce, where the ticket
+ * types are WooCommerce products), so the caller asks each event's own function and gets the
+ * add-on's answer instead of a guess.
+ *
+ * @param int[] $event_ids Event IDs.
+ * @return array<int,int>|null Ticket type ID => event ID, or null when the lookup is filtered.
+ * @since 4.0.0.1
+ */
+if ( ! function_exists( 'tickera_events_ticket_types_map' ) ) {
+
+    function tickera_events_ticket_types_map( $event_ids ) {
+        $event_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $event_ids ) ) ) );
+        if ( ! $event_ids ) {
+            return [];
+        }
+        foreach ( [ 'get_event_ticket_types_args', 'tc_get_event_ticket_types_args', 'tickera_get_event_ticket_types_args', 'get_event_ticket_types', 'tc_get_event_ticket_types', 'tickera_get_event_ticket_types' ] as $hook ) {
+            if ( has_filter( $hook ) ) {
+                return null;
+            }
+        }
+
+        global $wpdb;
+        $order = array_flip( $event_ids );
+        $in    = implode( "','", $event_ids );
+        // 'post_status' => 'any' leaves out every status excluded from search; same list here.
+        $skip  = array_map( 'esc_sql', get_post_stati( [ 'exclude_from_search' => true ], 'names' ) );
+        $skip  = $skip ? " AND p.post_status NOT IN ( '" . implode( "','", $skip ) . "' )" : '';
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs and status names only.
+        $rows  = $wpdb->get_results( "SELECT p.ID AS ticket_type_id, m.meta_value AS event_id FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'event_name' WHERE p.post_type = 'tc_tickets'{$skip} AND m.meta_value IN ( '{$in}' )" );
+
+        $map = [];
+        foreach ( (array) $rows as $row ) {
+            $ticket_type_id = (int) $row->ticket_type_id;
+            $event_id       = (int) $row->event_id;
+            if ( $ticket_type_id <= 0 || ! isset( $order[ $event_id ] ) ) {
+                continue;
+            }
+            // A type claimed by two events in the list belongs to the first of them, as it did
+            // when each event's own lookup filled this map in the order the IDs came in.
+            if ( ! isset( $map[ $ticket_type_id ] ) || $order[ $event_id ] < $order[ $map[ $ticket_type_id ] ] ) {
+                $map[ $ticket_type_id ] = $event_id;
+            }
+        }
+        return $map;
+    }
+}
+
+/**
+ * Tickets sold and tickets left for many events at once, in a fixed number of queries.
+ *
+ * tickera_get_event_tickets_count_sold() and tickera_get_event_tickets_count_left() run
+ * one unbounded scan of tc_tickets_instances per event and per ticket type. A screen that
+ * shows the sales of every event on the page (the Events list summary strip, its Sales
+ * column and the Attendees row action) runs that scan once per event, which cannot finish
+ * on a site with hundreds of thousands of ticket instances.
+ *
+ * This returns the numbers those two functions return, for a set of events, with one
+ * aggregate over the instances of their ticket types, one read of the ticket types'
+ * capacity and one read of the events' own limits, whatever the number of events.
+ *
+ * @param int[] $event_ids Event IDs.
+ * @return array<int,array{sold:int,left:int|null}>|false Event ID => array( 'sold' => int, 'left' => int|null (null = no limit, same as the 'infinity' left of tickera_get_event_tickets_count_left() ) ), or false when an add-on narrows the sold-ticket query and the per-event functions have to be used.
+ * @since 4.0.0.0
+ */
+if ( ! function_exists( 'tickera_get_events_tickets_sales' ) ) {
+
+    function tickera_get_events_tickets_sales( $event_ids ) {
+        global $wpdb;
+
+        $event_ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $event_ids ) ) ) );
+        $sales = [];
+        foreach ( $event_ids as $event_id ) {
+            $sales[ $event_id ] = [ 'sold' => 0, 'left' => 0 ];
+        }
+        if ( ! $event_ids ) {
+            return $sales;
+        }
+
+        // Ticket types of these events, by the same lookup the single-event functions use.
+        // One query for all of them; null means an add-on filters that lookup, so each event
+        // is asked on its own and the add-on's answer is what gets counted.
+        $type_event = tickera_events_ticket_types_map( $event_ids );
+        if ( null === $type_event ) {
+            $type_event = [];
+            _prime_post_caches( $event_ids, false, false );
+            foreach ( $event_ids as $event_id ) {
+                $event = new \Tickera\TC_Event( $event_id );
+                foreach ( (array) $event->get_event_ticket_types() as $ticket_type_id ) {
+                    $ticket_type_id = (int) $ticket_type_id;
+                    if ( $ticket_type_id > 0 && ! isset( $type_event[ $ticket_type_id ] ) ) {
+                        $type_event[ $ticket_type_id ] = $event_id;
+                    }
+                }
+            }
+        }
+        if ( ! $type_event ) {
+            return $sales;
+        }
+        $in_types = implode( ',', array_map( 'intval', array_keys( $type_event ) ) );
+
+        // The filter check below reads each ticket type and each event; one read brings their
+        // posts and meta into the cache so it costs no query per type.
+        _prime_post_caches( array_merge( array_keys( $type_event ), $event_ids ), false, true );
+
+        /*
+         * An add-on may narrow the sold-ticket query (e.g. to one date of a recurring event),
+         * so the plain aggregate above would not be the count. Ask the filter about each ticket
+         * type on its own: if it adds a clause, the caller keeps the per-event functions.
+         */
+        foreach ( array_keys( $type_event ) as $ticket_type_id ) {
+            $default_sold_query = [
+                [
+                    'key' => 'ticket_type_id',
+                    'value' => [ (int) $ticket_type_id ],
+                    'compare' => 'IN',
+                    'type' => 'NUMERIC',
+                ],
+            ];
+            if ( tickera_apply_filters( 'tickera_tickets_count_sold_meta_query', $default_sold_query, [ (int) $ticket_type_id ] ) !== $default_sold_query ) {
+                return false;
+            }
+        }
+
+        $tickera_general_settings = get_option( 'tickera_general_setting', false );
+        $removed_cancelled_orders_from_stock = isset( $tickera_general_settings[ 'removed_cancelled_orders_from_stock' ] ) ? $tickera_general_settings[ 'removed_cancelled_orders_from_stock' ] : 'yes';
+        $skip_statuses = ( 'yes' == $removed_cancelled_orders_from_stock ) ? [ 'trash', 'draft', 'order_cancelled', 'order_refunded', 'order_fraud' ] : [ 'trash', 'draft' ];
+
+        /*
+         * Order status of the parent of an instance: the wc_orders table for orders stored
+         * there (HPOS), the parent post otherwise. Same statuses tickera_get_tickets_count_sold()
+         * skips.
+         */
+        $in_sql = function ( $values ) {
+            return "'" . implode( "','", array_map( 'esc_sql', $values ) ) . "'";
+        };
+        $posts_case = 'CASE WHEN parent.post_status IN (' . $in_sql( $skip_statuses ) . ') THEN 0 ELSE 1 END';
+        $join = '';
+        $count_case = $posts_case;
+        $wc_orders = $wpdb->prefix . 'wc_orders';
+        if ( $wc_orders === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wc_orders ) ) ) {
+            $hpos_skip = [ 'trash', 'draft', 'checkout-draft', 'wc-checkout-draft', 'wc-failed', 'wc-cancelled', 'wc-refunded' ];
+            $join = "LEFT JOIN {$wc_orders} hpos ON hpos.id = i.post_parent";
+            $count_case = 'CASE WHEN hpos.id IS NOT NULL THEN CASE WHEN hpos.status IN (' . $in_sql( $hpos_skip ) . ') THEN 0 ELSE 1 END ELSE ' . $posts_case . ' END';
+        }
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs and prepared status lists only.
+        $sold_by_type = [];
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs and prepared status lists only.
+        foreach ( $wpdb->get_results( "SELECT m.meta_value AS ticket_type_id, SUM( {$count_case} ) AS sold FROM {$wpdb->posts} i INNER JOIN {$wpdb->postmeta} m ON m.post_id = i.ID AND m.meta_key = 'ticket_type_id' LEFT JOIN {$wpdb->posts} parent ON parent.ID = i.post_parent {$join} WHERE i.post_type = 'tc_tickets_instances' AND i.post_status = 'publish' AND m.meta_value IN ( {$in_types} ) GROUP BY m.meta_value" ) as $row ) {
+            $sold_by_type[ (int) $row->ticket_type_id ] = (int) $row->sold;
+        }
+
+        // Capacity of each ticket type, read in one query (first value wins, as get_post_meta() does).
+        $capacity = [];
+        foreach ( $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'quantity_available' AND post_id IN ( {$in_types} )" ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs only.
+            if ( ! isset( $capacity[ (int) $row->post_id ] ) ) {
+                $capacity[ (int) $row->post_id ] = $row->meta_value;
+            }
+        }
+
+        $left_sum = array_fill_keys( $event_ids, 0 );
+        $unlimited = [];
+        foreach ( $type_event as $ticket_type_id => $event_id ) {
+            $sold = isset( $sold_by_type[ $ticket_type_id ] ) ? $sold_by_type[ $ticket_type_id ] : 0;
+            $sales[ $event_id ][ 'sold' ] += $sold;
+            $available = isset( $capacity[ $ticket_type_id ] ) ? $capacity[ $ticket_type_id ] : '';
+            if ( ! is_numeric( $available ) ) {
+                $unlimited[ $event_id ] = true;
+                continue;
+            }
+            $left = ( $available > $sold ) ? abs( $available - $sold ) : 0;
+            // The same filter tickera_get_tickets_count_left() applies per ticket type.
+            $left = tickera_apply_filters( 'tickera_tickets_count_left', $left, $ticket_type_id );
+            if ( is_numeric( $left ) ) {
+                $left_sum[ $event_id ] += $left;
+            } else {
+                $unlimited[ $event_id ] = true;
+            }
+        }
+
+        // Event limits, read in one query.
+        $limits = [];
+        foreach ( $wpdb->get_results( "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ( 'limit_level', 'limit_level_value' ) AND post_id IN ( " . implode( ',', $event_ids ) . " )" ) as $row ) { // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- integer IDs only.
+            if ( ! isset( $limits[ (int) $row->post_id ][ $row->meta_key ] ) ) {
+                $limits[ (int) $row->post_id ][ $row->meta_key ] = $row->meta_value;
+            }
+        }
+        foreach ( $event_ids as $event_id ) {
+            $limit_level = isset( $limits[ $event_id ][ 'limit_level' ] ) ? $limits[ $event_id ][ 'limit_level' ] : 0;
+            if ( $limit_level ) {
+                $max = isset( $limits[ $event_id ][ 'limit_level_value' ] ) ? $limits[ $event_id ][ 'limit_level_value' ] : '';
+                if ( '' !== (string) $max && is_numeric( $max ) ) {
+                    $max = (int) $max;
+                    $sales[ $event_id ][ 'left' ] = ( $max > $sales[ $event_id ][ 'sold' ] ) ? abs( $max - $sales[ $event_id ][ 'sold' ] ) : 0;
+                } else {
+                    $sales[ $event_id ][ 'left' ] = null;
+                }
+                continue;
+            }
+            $sales[ $event_id ][ 'left' ] = empty( $unlimited[ $event_id ] ) ? (int) $left_sum[ $event_id ] : null;
+        }
+
+        return $sales;
+    }
+}
+
+/**
  * Deprecated function "tc_get_payment_page_slug".
  * @since 3.5.3.0
  */
@@ -5826,5 +6039,159 @@ if ( ! function_exists( 'tickera_recalculate_cart_totals' ) ) {
         return $total;
     }
 }
+
+    /**
+     * Keep the indexed checked-in flag of a ticket in step with its tc_checkins records.
+     *
+     * The Attendees & Tickets summary counted checked-in attendees with a LIKE over the
+     * serialized tc_checkins meta value, which no index can narrow down on a site with hundreds
+     * of thousands of tickets. A ticket holding a Pass record now also carries the meta
+     * _tc_checked_in = 1 and the summary counts that key instead.
+     *
+     * @param int        $ticket_id Ticket instance ID.
+     * @param array|null $records   The tc_checkins records, when the caller already has them.
+     * @return bool True when the ticket is checked in.
+     */
+    function tickera_checked_in_flag_sync( $ticket_id, $records = null ) {
+        $ticket_id = (int) $ticket_id;
+        if ( ! $ticket_id ) {
+            return false;
+        }
+        if ( null === $records ) {
+            $records = get_post_meta( $ticket_id, 'tc_checkins', true );
+        }
+        $in = false;
+        foreach ( (array) $records as $record ) {
+            if ( tickera_checkin_record_is_pass( $record ) ) {
+                $in = true;
+                break;
+            }
+        }
+        if ( $in ) {
+            update_post_meta( $ticket_id, '_tc_checked_in', '1' );
+        } else {
+            delete_post_meta( $ticket_id, '_tc_checked_in' );
+        }
+        return $in;
+    }
+
+    /**
+     * True when one tc_checkins record is a passed check-in.
+     *
+     * @param mixed $record One record of the tc_checkins list.
+     * @return bool
+     */
+    function tickera_checkin_record_is_pass( $record ) {
+        $pass = (string) tickera_apply_filters( 'tickera_checkin_status_name', 'Pass' );
+        return is_array( $record ) && isset( $record['status'] ) && $pass === (string) $record['status'];
+    }
+
+    /**
+     * State of the checked-in flag backfill: array( 'last' => int, 'done' => bool, 'pass' => string ).
+     * A missing option means the flags have not been built for this site yet (upgraded sites).
+     *
+     * @return array
+     */
+    function tickera_checked_in_flags_state() {
+        global $wpdb;
+        $pass  = (string) tickera_apply_filters( 'tickera_checkin_status_name', 'Pass' );
+        $state = get_option( 'tickera_checked_in_flags', null );
+        if ( ! is_array( $state ) ) {
+            $state  = array( 'last' => 0, 'done' => false, 'pass' => $pass );
+            $exists = (int) $wpdb->get_var( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'tc_tickets_instances' AND post_status NOT IN ( 'auto-draft', 'inherit' ) LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One indexed lookup, only on sites whose flag state is unknown.
+            if ( ! $exists ) {
+                // A site without ticket instances has nothing to backfill.
+                $state['done'] = true;
+            }
+            update_option( 'tickera_checked_in_flags', $state, false );
+            return $state;
+        }
+        if ( isset( $state['pass'] ) && $state['pass'] !== $pass ) {
+            // The status name changed: every flag has to be rebuilt for the new value.
+            $state = array( 'last' => 0, 'done' => false, 'pass' => $pass );
+            update_option( 'tickera_checked_in_flags', $state, false );
+        }
+        return array(
+            'last' => isset( $state['last'] ) ? (int) $state['last'] : 0,
+            'done' => ! empty( $state['done'] ),
+            'pass' => isset( $state['pass'] ) ? (string) $state['pass'] : $pass,
+        );
+    }
+
+    /**
+     * True when every ticket on the site has its checked-in flag in place.
+     *
+     * @return bool
+     */
+    function tickera_checked_in_flags_ready() {
+        $state = tickera_checked_in_flags_state();
+        return ! empty( $state['done'] );
+    }
+
+    /**
+     * Throw the backfill state away so the next call rebuilds the flags from the records.
+     */
+    function tickera_checked_in_flags_reset() {
+        delete_option( 'tickera_checked_in_flags' );
+    }
+
+    /**
+     * Put the checked-in flag right on the next batch of tickets, in ID order.
+     *
+     * @param int $limit How many tickets to take in this batch.
+     * @return int Number of tickets in the batch (0 when the backfill is done).
+     */
+    function tickera_checked_in_flags_backfill_batch( $limit = 1000 ) {
+        global $wpdb;
+        $state = tickera_checked_in_flags_state();
+        if ( $state['done'] ) {
+            return 0;
+        }
+        $limit = max( 1, (int) $limit );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Batched upgrade walk over the ticket instance IDs.
+        $ids = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'tc_tickets_instances' AND post_status NOT IN ( 'auto-draft', 'inherit' ) AND ID > %d ORDER BY ID ASC LIMIT %d", $state['last'], $limit ) );
+        if ( empty( $ids ) ) {
+            $state['done'] = true;
+            update_option( 'tickera_checked_in_flags', $state, false );
+            return 0;
+        }
+        $ids     = array_map( 'intval', $ids );
+        $ids_sql = implode( ',', $ids );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integers only.
+        $rows = $wpdb->get_results( "SELECT post_id, meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'tc_checkins' AND post_id IN ( {$ids_sql} )" );
+        $meta = array();
+        foreach ( (array) $rows as $row ) {
+            $meta[ (int) $row->post_id ] = maybe_unserialize( $row->meta_value );
+        }
+        $in = array();
+        foreach ( $ids as $id ) {
+            if ( empty( $meta[ $id ] ) ) {
+                continue;
+            }
+            foreach ( (array) $meta[ $id ] as $record ) {
+                if ( tickera_checkin_record_is_pass( $record ) ) {
+                    $in[] = $id;
+                    break;
+                }
+            }
+        }
+        // Take the old flags of the batch away first, then write one for each ticket that passed.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integers only.
+        $wpdb->query( "DELETE pm FROM {$wpdb->postmeta} pm WHERE pm.meta_key = '_tc_checked_in' AND pm.post_id IN ( {$ids_sql} )" );
+        $in_sql = implode( ',', $in );
+        if ( $in_sql ) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Integers only.
+            $wpdb->query( "INSERT INTO {$wpdb->postmeta} ( post_id, meta_key, meta_value ) SELECT p.ID, '_tc_checked_in', '1' FROM {$wpdb->posts} p WHERE p.ID IN ( {$in_sql} )" );
+        }
+        foreach ( $ids as $id ) {
+            wp_cache_delete( $id, 'post_meta' );
+        }
+        $state['last'] = (int) end( $ids );
+        if ( count( $ids ) < $limit ) {
+            $state['done'] = true;
+        }
+        update_option( 'tickera_checked_in_flags', $state, false );
+        return count( $ids );
+    }
 
 add_action( 'admin_init', 'tickera_api_keys_early_actions' );

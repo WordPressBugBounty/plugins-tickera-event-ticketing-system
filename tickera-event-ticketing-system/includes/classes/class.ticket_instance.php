@@ -120,6 +120,7 @@ if ( ! class_exists( '\Tickera\TC_Ticket_Instance' ) ) {
 
             if ( $records_changed || metadata_exists( 'post', $ticket_instance_id, 'tc_checkouts' ) ) {
                 update_post_meta( $ticket_instance_id, 'tc_checkins', $records );
+                tickera_checked_in_flag_sync( $ticket_instance_id, $records );
             }
 
             if ( metadata_exists( 'post', $ticket_instance_id, 'tc_checkouts' ) ) {

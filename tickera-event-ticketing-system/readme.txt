@@ -3,7 +3,7 @@ Contributors: tickera, freemius
 Tags: sell tickets, ticket sales, event tickets, event registration, check-in
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 4.0.0.1
+Stable tag: 4.0.0.2
 Requires PHP: 7.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -133,6 +133,9 @@ No. Events, ticket types, orders, tickets, check-ins and settings stay as they a
 
 == Upgrade Notice ==
 
+= 4.0.0.2 =
+A security fix for the ticket template preview, checkout fixes, and faster Events and Attendees screens. Update recommended.
+
 = 4.0.0.1 =
 Security and checkout fixes. Update recommended.
 
@@ -146,6 +149,15 @@ Removes the "Powered by Tickera" credit from tickets.
 Introduces the new drag & drop Ticket Designer, unlimited ticket designs and selectable front-end themes. If you sell tickets through WooCommerce, please also update Bridge for WooCommerce to 1.7.5 or higher.
 
 == Changelog ==
+
+= 4.0.0.2 =
+* Security: the ticket template preview (admin-ajax.php?action=preview) answered a visitor who was not signed in, and the PDF font family was taken from the ticket's own data, where a buyer-supplied value (owner_data on a ticket) could point at any file the PDF library then included. The preview now needs a user who can manage ticket templates, and only a plain font name whose definition file exists in the PDF library's fonts folder is accepted; anything else uses Helvetica.
+* Fixed: with "Show fees" off (General > Store Settings), the cart table removed the fees column from the colspan twice, so the totals and action cells were 3 columns wide in a 4 column table and the grey totals area stopped about 99px short of the table's right edge.
+* Fixed (classic WooCommerce checkout): with "Show attendee fields" off, the checkout showed an empty attendee card above the order review (the cart had the same fix in 4.0.0.1).
+* Fixed (4.0 front-end styles, checkout): the attendee card was drawn against the element below it (order review heading, terms, checkout button) on themes that give their own headings no top margin; the card now keeps the same 24px gap below it as above it.
+* Improved: the Events list is much faster on sites with many events. Tickets sold and left (summary strip and Sales column) come from one batched query instead of about four queries per event, and the ticket types of all listed events are looked up in one query instead of one per event (220 events with 440 ticket types: 806 queries before, 10 after).
+* Improved: while the Analytics index is still being built, a report reads only the newest 2,000 tickets (before, every ticket of the selection at once, which ran out of memory on sites with hundreds of thousands of tickets). The Overview says the numbers are partial and shows the fill progress (filter tickera_analytics_live_limit).
+* Improved: Attendees & Tickets counts checked-in tickets from an indexed flag instead of a LIKE over the serialized check-in log of every ticket, which no index could narrow down on big sites. A ticket with a successful check-in now also carries the meta _tc_checked_in = 1; older sites build the flag once in the background, walked from the Attendees list page, and the summary counts it once it is ready.
 
 = 4.0.0.1 =
 * Security: the payment step now adds up the cart again from the cart itself before it picks the payment gateway. A cart changed after the payment page was shown could go through Free Orders, or with the earlier total. Such an order is now stopped with "Sorry, something went wrong." and the buyer is sent back to the payment page.

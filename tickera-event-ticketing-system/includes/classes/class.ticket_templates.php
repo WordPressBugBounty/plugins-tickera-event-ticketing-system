@@ -142,6 +142,13 @@ if ( ! class_exists( '\Tickera\TC_Ticket_Templates' ) ) {
             if ( $metas ) {
 
                 $font = ( $metas[ 'document_font' ] ) ? $metas[ 'document_font' ] : 'helvetica';
+                // The previewed post is not always a template: its metas can come from a ticket an attendee
+                // filled in, and TCPDF includes the font definition file named by the font family. Accept only
+                // a plain font name that exists in the fonts folder.
+                $font = str_replace( ' ', '', strtolower( (string) $font ) );
+                if ( ! preg_match( '/^[a-z0-9_]+$/', $font ) || ! is_file( \Tickera\TCPDF_FONTS::_getfontpath() . $font . '.php' ) ) {
+                    $font = 'helvetica';
+                }
 
                 /**
                  * Retrieve custom font subset.

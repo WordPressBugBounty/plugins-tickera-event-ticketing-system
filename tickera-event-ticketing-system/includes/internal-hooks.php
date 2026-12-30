@@ -264,7 +264,13 @@ if ( ! function_exists( 'tickera_is_disabled_fee_column' ) ) {
         }
 
         if ( $disabled ) {
-            tickera_add_filter( 'tickera_cart_table_colspan', 'tickera_cart_table_colspan_modify', 10, 1, array( 'tc_cart_table_colspan' ) );
+            /*
+             * Only the current hook name. tickera_apply_filters() runs the same filter under
+             * the unprefixed, the deprecated tc_ and the tickera_ name in one pass, so the
+             * callback registered under the deprecated name too ran twice and took two
+             * columns out of the cart table instead of one (5 -> 3 instead of 5 -> 4).
+             */
+            add_filter( 'tickera_cart_table_colspan', 'tickera_cart_table_colspan_modify', 10, 1 );
         }
 
         return $disabled;

@@ -29,6 +29,12 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Report' ) ) {
 		/** Ticket rows: id, order, type, event, start, state, revenue, order_ts, checkins[]. */
 		protected $tickets = null;
 
+		/** Most tickets one report reads straight from the tickets while the index is being built. */
+		const LIVE_LIMIT = 2000;
+
+		/** Whether the live read stopped at the limit: the numbers cover the newest tickets only. */
+		protected $live_limited = false;
+
 		/**
 		 * @param int    $event_id   Event ID, 0 = all.
 		 * @param string $occurrence Date, '' = all.
@@ -45,6 +51,29 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Report' ) ) {
 		 */
 		public static function is_bridge() {
 			return function_exists( 'tickera_apply_filters' ) && (bool) tickera_apply_filters( 'tickera_bridge_for_woocommerce_is_active', false );
+		}
+
+		/**
+		 * Most tickets a report reads straight from the tickets in one request, while the index is
+		 * still being built. A site with hundreds of thousands of tickets cannot load them all in
+		 * one page view (it ran out of a 1 GB memory limit); the newest ones are enough to show a
+		 * report until the index is ready.
+		 *
+		 * @return int
+		 */
+		public static function live_limit() {
+			return max( 1, (int) apply_filters( 'tickera_analytics_live_limit', self::LIVE_LIMIT ) );
+		}
+
+		/**
+		 * Whether the numbers came from the newest tickets only (the selection has more tickets
+		 * than live_limit()). True only while the index is not ready.
+		 *
+		 * @return bool
+		 */
+		public function live_limited() {
+			$this->tickets();
+			return $this->live_limited;
 		}
 
 		/* ------------------------------------------------------------------ */
@@ -109,11 +138,16 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Report' ) ) {
 		 * @return array
 		 */
 		protected function tickets_live() {
-			$args = array(
+			$limit = self::live_limit();
+			$args  = array(
 				'post_type'              => 'tc_tickets_instances',
 				// Bridge moves the tickets of a cancelled order to the trash: still counted as cancelled.
 				'post_status'            => array( 'publish', 'trash' ),
-				'posts_per_page'         => -1,
+				// The newest tickets first, at most live_limit(): one request must not read every
+				// ticket of the site while the index is still being built.
+				'posts_per_page'         => $limit + 1,
+				'orderby'                => 'ID',
+				'order'                  => 'DESC',
 				// Not 'id=>parent': WordPress returns other keys for that from its query cache.
 				'fields'                 => 'ids',
 				'no_found_rows'          => true,
@@ -139,6 +173,10 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Report' ) ) {
 			$ids = array_map( 'intval', get_posts( $args ) );
 			if ( ! $ids ) {
 				return array();
+			}
+			if ( count( $ids ) > $limit ) {
+				$this->live_limited = true;
+				$ids                = array_slice( $ids, 0, $limit );
 			}
 			_prime_post_caches( $ids, false, true );
 			$orders = array();

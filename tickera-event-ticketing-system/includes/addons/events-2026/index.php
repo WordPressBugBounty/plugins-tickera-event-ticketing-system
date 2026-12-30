@@ -23,6 +23,21 @@ if ( ! class_exists( '\Tickera\TC_Events_2026' ) ) {
 
 		private static $sales = array();
 
+		/**
+		 * Sold and left for many events at once, from one batched calculation.
+		 *
+		 * @var array<int,array{sold:int,left:int|null}>|null
+		 */
+		private static $batch = null;
+
+		/**
+		 * Set when the batched calculation cannot be used in this request (an add-on narrows
+		 * the sold-ticket query), so the per-event functions stay in charge.
+		 *
+		 * @var bool
+		 */
+		private static $batch_off = false;
+
 		public static function init() {
 			add_filter( 'manage_tc_events_posts_columns', array( __CLASS__, 'columns' ), 30 );
 			add_action( 'manage_tc_events_posts_custom_column', array( __CLASS__, 'column' ), 10, 2 );
@@ -303,17 +318,76 @@ if ( ! class_exists( '\Tickera\TC_Events_2026' ) ) {
 			return is_array( $dates ) ? $dates + array( 's' => 0, 'e' => 0, 'note' => '' ) : array( 's' => 0, 'e' => 0, 'note' => '' );
 		}
 
+		/**
+		 * Whether the sales of the list may come from the batched calculation.
+		 *
+		 * An add-on that narrows the sold-ticket query (a date of a recurring event) counts a
+		 * different set of tickets; tickera_get_events_tickets_sales() reports that, and the
+		 * per-event functions stay in charge.
+		 */
+		private static function can_batch() {
+			return function_exists( 'tickera_get_events_tickets_sales' ) && ! self::$batch_off;
+		}
+
+		/**
+		 * Fill the batch with the sales of these events, when the batch can be used.
+		 *
+		 * @param int[] $event_ids Event IDs.
+		 */
+		private static function prime( $event_ids ) {
+			if ( null === self::$batch ) {
+				self::$batch = array();
+			}
+			if ( ! self::can_batch() ) {
+				return;
+			}
+			$ids     = array_values( array_unique( array_filter( array_map( 'intval', (array) $event_ids ) ) ) );
+			$missing = array_diff( $ids, array_keys( self::$batch ) );
+			if ( $missing ) {
+				$rows = tickera_get_events_tickets_sales( $missing );
+				if ( is_array( $rows ) ) {
+					self::$batch = self::$batch + $rows;
+				} else {
+					self::$batch_off = true;
+				}
+			}
+		}
+
+		/**
+		 * IDs of the events on the current list page.
+		 *
+		 * @return int[]
+		 */
+		private static function listed_ids() {
+			global $wp_query;
+			$ids = array();
+			if ( $wp_query instanceof \WP_Query && 'tc_events' === $wp_query->get( 'post_type' ) && ! empty( $wp_query->posts ) ) {
+				foreach ( $wp_query->posts as $row ) {
+					if ( isset( $row->ID ) ) {
+						$ids[] = (int) $row->ID;
+					}
+				}
+			}
+			return $ids;
+		}
+
 		private static function sales( $event_id ) {
 			if ( ! isset( self::$sales[ $event_id ] ) ) {
-				$sold = function_exists( 'tickera_get_event_tickets_count_sold' ) ? (int) tickera_get_event_tickets_count_sold( $event_id ) : 0;
-				$left = function_exists( 'tickera_get_event_tickets_count_left' ) ? tickera_get_event_tickets_count_left( $event_id ) : '';
+				self::prime( array_merge( array( (int) $event_id ), self::listed_ids() ) );
+				if ( isset( self::$batch[ $event_id ] ) ) {
+					$x = self::$batch[ $event_id ];
+				} else {
+					$sold = function_exists( 'tickera_get_event_tickets_count_sold' ) ? (int) tickera_get_event_tickets_count_sold( $event_id ) : 0;
+					$left = function_exists( 'tickera_get_event_tickets_count_left' ) ? tickera_get_event_tickets_count_left( $event_id ) : '';
+					$x    = array( 'sold' => $sold, 'left' => is_numeric( $left ) ? (int) $left : null );
+				}
 				/**
 				 * Sales shown for an event in the list.
 				 *
 				 * @param array $sales    { sold: int, left: int|null (null = no limit) }.
 				 * @param int   $event_id Event ID.
 				 */
-				self::$sales[ $event_id ] = apply_filters( 'tickera_events_list_sales', array( 'sold' => $sold, 'left' => is_numeric( $left ) ? (int) $left : null ), (int) $event_id );
+				self::$sales[ $event_id ] = apply_filters( 'tickera_events_list_sales', $x, (int) $event_id );
 			}
 			return self::$sales[ $event_id ];
 		}
@@ -430,6 +504,8 @@ if ( ! class_exists( '\Tickera\TC_Events_2026' ) ) {
 				'fields'         => 'ids',
 				'no_found_rows'  => true,
 			) );
+			_prime_post_caches( $ids, false, true );
+			self::prime( $ids );
 			$now = current_time( 'timestamp' );
 			$upcoming = 0;
 			$sold     = 0;

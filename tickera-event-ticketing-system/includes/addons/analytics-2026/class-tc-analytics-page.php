@@ -119,9 +119,12 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Page' ) ) {
 		 *
 		 * @return void
 		 */
-		protected static function data_bar() {
+		protected static function data_bar( $c = array() ) {
 			$p = TC_Analytics_Index::progress();
 			if ( ! $p['done'] ) {
+				// The overview reads the newest tickets only while the fill runs: say so, not that
+				// the numbers are already complete.
+				$limited = ! empty( $c['report'] ) && isset( $c['tab'] ) && 'overview' === $c['tab'] && $c['report']->live_limited();
 				?>
 				<div class="tca-card tca-fill" id="tca-fill" data-nonce="<?php echo esc_attr( wp_create_nonce( 'tc_analytics_fill' ) ); ?>" data-ajax="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>">
 					<div>
@@ -129,7 +132,9 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Page' ) ) {
 						<span class="tca-fill-text" data-done="<?php esc_attr_e( 'Done: every ticket is read. From now on new sales and check-ins are added as they happen.', 'tickera-event-ticketing-system' ); ?>">
 							<?php
 							/* translators: 1: tickets read, 2: all tickets */
-							$tpl = __( 'Reading every ticket sold so far, once (%1$s of %2$s). The numbers below are already complete, the screen just gets faster when this is done.', 'tickera-event-ticketing-system' );
+							$tpl = $limited
+								? __( 'Reading every ticket sold so far, once (%1$s of %2$s). Until this is done the numbers below cover the newest tickets only.', 'tickera-event-ticketing-system' )
+								: __( 'Reading every ticket sold so far, once (%1$s of %2$s). The numbers below are already complete, the screen just gets faster when this is done.', 'tickera-event-ticketing-system' );
 							echo esc_html( sprintf( $tpl, number_format_i18n( $p['indexed'] ), number_format_i18n( $p['total'] ) ) );
 							?>
 						</span>
@@ -560,7 +565,7 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Page' ) ) {
 			?>
 			<div class="wrap tca" data-tab="<?php echo esc_attr( $c['tab'] ); ?>">
 				<h1 class="screen-reader-text"><?php esc_html_e( 'Analytics', 'tickera-event-ticketing-system' ); ?></h1>
-				<?php self::data_bar(); ?>
+				<?php self::data_bar( $c ); ?>
 
 				<form class="tca-filters" method="get" action="<?php echo esc_url( admin_url( 'edit.php' ) ); ?>">
 					<input type="hidden" name="post_type" value="tc_events">
@@ -732,6 +737,26 @@ if ( ! class_exists( '\Tickera\TC_Analytics_Page' ) ) {
 			);
 			$event_id     = $c['event_id'];
 			$recurring    = $c['recurring'];
+			if ( $report->live_limited() ) {
+				$fill = TC_Analytics_Index::progress();
+				?>
+				<div class="tca-card tca-preparing tca-limited" id="tca-limited">
+					<h3><?php esc_html_e( 'Partial numbers: the newest tickets only', 'tickera-event-ticketing-system' ); ?></h3>
+					<p>
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: 1: tickets counted, 2: percent of the first fill */
+								__( 'Analytics is still reading every ticket sold so far (%2$s%% done). Until that is done this report counts the newest %1$s tickets only, so the totals are lower than the real ones. The complete numbers show up here as soon as the reading is finished.', 'tickera-event-ticketing-system' ),
+								number_format_i18n( $report->live_limit() ),
+								$fill['percent']
+							)
+						);
+						?>
+					</p>
+				</div>
+				<?php
+			}
 			?>
 			<div class="tca-kpis">
 				<div class="tca-kpi">

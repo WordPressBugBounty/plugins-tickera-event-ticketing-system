@@ -399,11 +399,26 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 			$vars['paged']          = 1;
 			$vars['no_found_rows']  = false;
 			$mq = isset( $vars['meta_query'] ) && is_array( $vars['meta_query'] ) ? $vars['meta_query'] : array();
-			// A ticket with a check-in that went through (refused scans are in the same log).
-			$mq[] = array( 'key' => 'tc_checkins', 'value' => '"' . tickera_apply_filters( 'tickera_checkin_status_name', 'Pass' ) . '"', 'compare' => 'LIKE' );
-			$vars['meta_query'] = $mq;
-			$q   = new \WP_Query( $vars );
-			$in  = (int) $q->found_posts;
+			$in = null;
+			if ( tickera_checked_in_flags_ready() ) {
+				// Each ticket carries the same fact as an indexed flag, so the count does not scan the
+				// serialized check-in log of every ticket on the site.
+				$flag_mq = $mq;
+				$flag_mq[] = array( 'key' => '_tc_checked_in', 'value' => '1', 'compare' => '=' );
+				$flag_vars = $vars;
+				$flag_vars['meta_query'] = $flag_mq;
+				$flag_query = new \WP_Query( $flag_vars );
+				$in = (int) $flag_query->found_posts;
+			} else {
+				// The flags are still being built on this site: count from the records for now and
+				// build the next batch (one page view walks 1000 tickets).
+				tickera_checked_in_flags_backfill_batch( 1000 );
+				// A ticket with a check-in that went through (refused scans are in the same log).
+				$mq[] = array( 'key' => 'tc_checkins', 'value' => '"' . tickera_apply_filters( 'tickera_checkin_status_name', 'Pass' ) . '"', 'compare' => 'LIKE' );
+				$vars['meta_query'] = $mq;
+				$q   = new \WP_Query( $vars );
+				$in  = (int) $q->found_posts;
+			}
 			$pct = $total ? round( $in / $total * 100 ) : 0;
 			$event = isset( $_GET['tc_event_filter'] ) ? (int) $_GET['tc_event_filter'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="tc26-stats tc26-att-stats">';
@@ -605,6 +620,7 @@ if ( ! class_exists( '\Tickera\TC_Attendees_2026' ) ) {
 			$records = tickera_apply_filters( 'tickera_all_attendee_checkin_records', $records );
 			TC_Ticket_Instance::sort_attendance_records( $records );
 			update_post_meta( $id, 'tc_checkins', $records );
+			tickera_checked_in_flag_sync( $id, $records );
 			tickera_do_action( 'tickera_after_checkin_array_update' );
 			wp_send_json_success( self::attendee_data( $id ) );
 		}

@@ -765,6 +765,7 @@ if ( ! function_exists( '\Tickera\Addons\tickera_attendees_check_in_details_meta
 
                 \Tickera\TC_Ticket_Instance::sort_attendance_records( $ticket_checkins );
                 update_post_meta( $ticket_instance->details->ID, 'tc_checkins', tickera_sanitize_array( $ticket_checkins, false, true ) );
+                tickera_checked_in_flag_sync( $ticket_instance->details->ID );
 
                 tickera_do_action( 'tickera_check_in_deleted', $ticket_instance->details->ID, $ticket_checkins );
                 $message_type = 'updated';

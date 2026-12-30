@@ -240,7 +240,7 @@ $tickera_show_owner_fields = ( 'yes' == $tickera_show_owner_fields ) ? true : fa
             $tickera_owner_form_fields = $tickera_owner_form->get_owner_info_fields( tickera_apply_filters( 'tickera_ticket_type_id', $tickera_ticket_type ) );
             $tickera_ticket = new \Tickera\TC_Ticket( $tickera_ticket_type );
             ?>
-            <div class="tc-form-ticket-fields-wrap">
+            <div class="tc-form-ticket-fields-wrap tc-hidden">
                 <?php for ( $tickera_i = 1; $tickera_i <= $tickera_ordered_count; $tickera_i++ ) {
                     $tickera_owner_index = $tickera_i - 1; ?>
                     <div class="owner-info-wrap">
